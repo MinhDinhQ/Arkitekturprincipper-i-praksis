@@ -153,6 +153,26 @@ load-testen (200).
 
 ---
 
+## Opsætning på en ny maskine (gruppemedlemmer)
+
+Data og databaser ligger **ikke** i git. Hver person gør én gang:
+
+1. `git clone https://github.com/MinhDinhQ/Arkitekturprincipper-i-praksis.git`
+2. Hent datasættet `seData` (fra kurset, eller en zip af `seData copy/medium` fra en i gruppen), og læg det som
+   `~/Desktop/seData copy/medium`. Ligger det et andet sted, sæt `SEDATA` til mappen der *indeholder* `medium`:
+   `export SEDATA="/sti/til/seData"`
+3. Byg databaserne (ca. 15 sek. pr. stk.) – de havner i `<repo>/Data/`:
+   ```bash
+   ./scripts/index-medium.sh
+   ./scripts/index-shards.sh
+   ```
+   På Windows (uden Git Bash):
+   `dotnet run --project indexer -- Data/searchDBmedium.db "C:\sti\til\seData\medium"`
+4. Kør som beskrevet nedenfor, fx `docker compose up --build`, og åbn http://localhost:5200.
+
+*Genvej:* I stedet for trin 2–3 kan man få de færdige `.db`-filer fra en i gruppen og lægge dem i `<repo>/Data/`.
+Søgningen virker, men stierne i resultaterne peger på den maskine, der indekserede.
+
 ## Sådan kører du det
 
 ```bash

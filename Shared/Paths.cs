@@ -11,7 +11,7 @@ namespace Shared
     {
         public static readonly string SQLITE_DATABASE =
             Environment.GetEnvironmentVariable("SQLITE_DATABASE")
-            ?? "/Users/minhdinh/Desktop/Arkitekturprincipper-i-praksis/Data/searchDBmedium.db";
+            ?? RepoPaths.Resolve("Data/searchDBmedium.db");
 
         // set correct password
         public static readonly string POSTGRES_DATABASE =

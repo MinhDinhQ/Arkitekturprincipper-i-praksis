@@ -29,12 +29,14 @@ namespace SearchAPI.Data
             switch (options.Type.ToLowerInvariant())
             {
                 case "sqlite":
-                    if (!File.Exists(options.Connection))
-                        throw new FileNotFoundException($"SQLite-databasen '{options.Connection}' findes ikke - kør indexeren først.");
+                    // Relative stier regnes fra repo-roden, uanset hvor API'et startes fra
+                    var path = Shared.RepoPaths.Resolve(options.Connection);
+                    if (!File.Exists(path))
+                        throw new FileNotFoundException($"SQLite-databasen '{path}' findes ikke - kør indexeren først (scripts/index-medium.sh).");
 
                     var connectionString = new SqliteConnectionStringBuilder
                     {
-                        DataSource = options.Connection,
+                        DataSource = path,
                         Mode = SqliteOpenMode.ReadOnly
                     }.ConnectionString;
                     return new SqlDatabase(name, () => new SqliteConnection(connectionString));
