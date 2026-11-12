@@ -1,12 +1,10 @@
-﻿using System;
-
-namespace ConsoleSearch
+﻿namespace ConsoleSearch
 {
     class Program
     {
         static void Main(string[] args)
         {
-            new App().Run();
+            new App(SearchLogicFactory.Create(args)).Run();
         }
     }
 }

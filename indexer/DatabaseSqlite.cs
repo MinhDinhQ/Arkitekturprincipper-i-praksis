@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using Shared.Model;
 using Shared;
 using Microsoft.Data.Sqlite;
@@ -10,14 +11,17 @@ namespace Indexer
     {
         private SqliteConnection _connection;
 
-        public DatabaseSqlite()
+        public DatabaseSqlite() : this(Paths.SQLITE_DATABASE) { }
+
+        public DatabaseSqlite(string path)
         {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
 
             var connectionStringBuilder = new SqliteConnectionStringBuilder();
 
             connectionStringBuilder.Mode = SqliteOpenMode.ReadWriteCreate;
 
-            connectionStringBuilder.DataSource = Paths.SQLITE_DATABASE;
+            connectionStringBuilder.DataSource = path;
 
 
             _connection = new SqliteConnection(connectionStringBuilder.ConnectionString);

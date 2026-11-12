@@ -1,22 +1,44 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Shared;
 
 namespace Indexer
 {
     public class App
     {
-        public void Run()
+        /// <summary>
+        /// Uden argumenter: spørger efter databasetype og indekserer Config.FOLDER
+        /// til Paths.SQLITE_DATABASE / Paths.POSTGRES_DATABASE (som før).
+        ///
+        /// Med argumenter: indexer &lt;sqlite-fil&gt; &lt;folder&gt; [folder ...]
+        /// Indekserer de angivne foldere til den angivne SQLite-fil. Bruges til
+        /// at lave flere databaser med forskellige dokumenter (opgave 6.1).
+        /// </summary>
+        public void Run(string[] args)
         {
-            IDatabase db = GetDatabase();
-            Crawler crawler = new Crawler(db);
+            IDatabase db;
+            List<DirectoryInfo> roots;
 
-            var root = new DirectoryInfo(Config.FOLDER);
+            if (args.Length >= 2)
+            {
+                db = new DatabaseSqlite(args[0]);
+                roots = args.Skip(1).Select(f => new DirectoryInfo(f)).ToList();
+                Console.WriteLine($"Indexing into {Path.GetFullPath(args[0])}");
+            }
+            else
+            {
+                db = GetDatabase();
+                roots = new List<DirectoryInfo> { new DirectoryInfo(Config.FOLDER) };
+            }
+
+            Crawler crawler = new Crawler(db);
 
             DateTime start = DateTime.Now;
 
-            crawler.IndexFilesIn(root, new List<string> { ".txt"});        
+            foreach (var root in roots)
+                crawler.IndexFilesIn(root, new List<string> { ".txt"});
 
             TimeSpan used = DateTime.Now - start;
             Console.WriteLine("DONE! used " + used.TotalMilliseconds);

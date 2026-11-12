@@ -1,0 +1,76 @@
+# Hele søgemaskinen i Docker:
+#   ./scripts/index-medium.sh      (laver Data/searchDBmedium.db - kun første gang)
+#   docker compose up --build
+#   Web:          http://localhost:5200
+#   LoadBalancer: http://localhost:5100/loadbalancer/status
+#   ConsoleSearch: dotnet run --project ConsoleSearch   (bruger http://localhost:5100)
+#
+# Sharded søgning (opgave 6.1): kør ./scripts/index-shards.sh og start med
+#   docker compose -f docker-compose.yml -f docker-compose.sharded.yml up --build
+
+# Samme image for alle instanser (x-skalering = kloning). Kun search-api-1 bygger det.
+x-search-api: &search-api
+  image: search-api:1.0
+  volumes:
+    - ./Data:/data:ro               # databaserne - læses kun, ingen tilstand i containeren
+  networks: [backend]
+  restart: unless-stopped
+
+x-search-env: &search-env
+  # Én database: Data/searchDBmedium.db (sat i Dockerfile). Se docker-compose.sharded.yml for to shards.
+  Logging__LogLevel__Default: Information
+
+services:
+  search-api-1:
+    <<: *search-api
+    build:
+      context: .
+      dockerfile: SearchAPI/Dockerfile
+    environment:
+      <<: *search-env
+      INSTANCE_ID: search-api-1
+
+  search-api-2:
+    <<: *search-api
+    environment:
+      <<: *search-env
+      INSTANCE_ID: search-api-2
+
+  search-api-3:
+    <<: *search-api
+    environment:
+      <<: *search-env
+      INSTANCE_ID: search-api-3
+
+  loadbalancer:
+    build:
+      context: .
+      dockerfile: LoadBalancer/Dockerfile
+    image: search-loadbalancer:1.0
+    environment:
+      LoadBalancer__Strategy: roundrobin
+      LoadBalancer__Services__0: http://search-api-1:8080
+      LoadBalancer__Services__1: http://search-api-2:8080
+      LoadBalancer__Services__2: http://search-api-3:8080
+    ports:
+      - "5100:8080"
+    networks: [frontend, backend]
+    depends_on: [search-api-1, search-api-2, search-api-3]
+    restart: unless-stopped
+
+  websearch:
+    build:
+      context: .
+      dockerfile: WebSearch/Dockerfile
+    image: search-web:1.0
+    environment:
+      SearchApiUrl: http://loadbalancer:8080/
+    ports:
+      - "5200:8080"
+    networks: [frontend]
+    depends_on: [loadbalancer]
+    restart: unless-stopped
+
+networks:
+  frontend: {}   # web-app <-> loadbalancer
+  backend: {}    # loadbalancer <-> SearchAPI-instanser (ikke tilgængelige udefra)

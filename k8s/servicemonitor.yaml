@@ -1,0 +1,18 @@
+# AI (Claude) - hele filen. Kræver kube-prometheus-stack (M9.02).
+# Fortæller Prometheus at den skal hente /metrics fra alle pods bag search-api servicen.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: search-api
+  labels:
+    release: kube-prometheus-stack  # skal matche Helm-releasens navn fra M9.02
+spec:
+  selector:
+    matchLabels:
+      app: search-api
+  namespaceSelector:
+    matchNames: [default]
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

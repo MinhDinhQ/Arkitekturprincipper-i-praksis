@@ -1,0 +1,89 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using Shared
+@using Shared.Model
+@inject ISearchLogic SearchLogic
+
+<PageTitle>Søgemaskine</PageTitle>
+
+<h1>Søgemaskine</h1>
+
+<form class="search" @onsubmit="SearchAsync">
+    <input @bind="query" placeholder="Indtast søgeord ..." autofocus />
+    <select @bind="maxAmount">
+        <option value="10">10 resultater</option>
+        <option value="25">25 resultater</option>
+        <option value="100">100 resultater</option>
+    </select>
+    <button type="submit" disabled="@searching">Søg</button>
+</form>
+
+@if (error != null)
+{
+    <p class="error">@error</p>
+}
+
+@if (result != null)
+{
+    <p class="summary">
+        <strong>@result.Hits</strong> dokumenter fundet på @result.TimeUsed.TotalMilliseconds.ToString("F0") ms
+        @if (result.Ignored.Count > 0)
+        {
+            <span> - ignoreret (findes ikke i indekset): <em>@string.Join(", ", result.Ignored)</em></span>
+        }
+        <br />
+        <small>Besvaret af instans: <code>@result.ServedBy</code></small>
+    </p>
+
+    <ol class="results">
+        @foreach (var hit in result.DocumentHits)
+        {
+            <li>
+                <div class="url">@hit.Document.mUrl</div>
+                <div class="meta">
+                    Score: @Score(hit).ToString("P0") (@hit.NoOfHits af @result.Query.Length ord)
+                    · Oprettet: @hit.Document.mCreationTime
+                    · Indekseret: @hit.Document.mIdxTime
+                </div>
+                @if (hit.Missing.Count > 0)
+                {
+                    <div class="missing">Mangler: @string.Join(", ", hit.Missing)</div>
+                }
+            </li>
+        }
+    </ol>
+}
+
+@code {
+    private string query = "";
+    private int maxAmount = 10;
+    private bool searching;
+    private SearchResult? result;
+    private string? error;
+
+    private async Task SearchAsync()
+    {
+        var terms = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (terms.Length == 0) return;
+
+        searching = true;
+        error = null;
+        try
+        {
+            result = await SearchLogic.SearchAsync(terms, maxAmount);
+        }
+        catch (Exception e)
+        {
+            result = null;
+            error = $"Søgningen fejlede: {e.Message}";
+        }
+        finally
+        {
+            searching = false;
+        }
+    }
+
+    // Score jf. kravene i casen: andel af søgeordene der findes i dokumentet.
+    private double Score(DocumentHit hit) =>
+        result == null || result.Query.Length == 0 ? 0 : (double)hit.NoOfHits / result.Query.Length;
+}

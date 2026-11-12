@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.idea/
+.git/
+Data/
+Moduler/
+k8s/
+scripts/
+docs/

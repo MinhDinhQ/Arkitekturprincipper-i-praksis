@@ -1,0 +1,89 @@
+# AI (Claude) - hele filen. Gennemgå og forklar hver linje før brug (jf. ejerskab i M7.03/M8.02).
+#
+# SearchAPI x-skaleret i Kubernetes. Her er det Kubernetes' Service der laver
+# loadbalanceringen mellem pods (vores egen LoadBalancer bruges i docker-compose).
+#
+# Data: databaserne kopieres ind på minikube-noden (se k8s/README.md):
+#   minikube cp Data/searchDBmedium.db minikube:/data/search/searchDBmedium.db
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: search-api
+  labels:
+    app: search-api
+spec:
+  replicas: 3                       # x-skalering: 3 kloner af den tilstandsløse SearchAPI
+  revisionHistoryLimit: 5           # gør rollback muligt (M8.02)
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0             # ingen nedetid under udrulning
+  selector:
+    matchLabels:
+      app: search-api
+  template:
+    metadata:
+      labels:
+        app: search-api
+    spec:
+      containers:
+        - name: search-api
+          image: search-api:1.0     # lokalt image: minikube image load search-api:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: Databases__0__Name
+              value: medium
+            - name: Databases__0__Connection
+              value: /data/searchDBmedium.db
+            # Sharded (opgave 6.1) - udskift de to linjer ovenfor med:
+            # - { name: Databases__0__Name,       value: shard-a }
+            # - { name: Databases__0__Connection, value: /data/searchDB-shardA.db }
+            # - { name: Databases__1__Name,       value: shard-b }
+            # - { name: Databases__1__Connection, value: /data/searchDB-shardB.db }
+          volumeMounts:
+            - name: search-data
+              mountPath: /data
+              readOnly: true
+          readinessProbe:           # pod'en får først trafik når databasen er indlæst
+            httpGet:
+              path: /api/info
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/info
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: search-data
+          hostPath:
+            path: /data/search
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: search-api
+  labels:
+    app: search-api
+spec:
+  type: NodePort                    # så den kan nås med: minikube service search-api --url
+  selector:
+    app: search-api
+  ports:
+    - name: http                    # navnet bruges af ServiceMonitor
+      port: 8080
+      targetPort: http

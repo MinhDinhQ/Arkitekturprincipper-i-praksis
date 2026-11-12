@@ -1,0 +1,17 @@
+# Opgave 6.1 - hver SearchAPI-instans søger i begge shards og fletter resultaterne.
+#   ./scripts/index-shards.sh
+#   docker compose -f docker-compose.yml -f docker-compose.sharded.yml up --build
+x-sharded-env: &sharded-env
+  Databases__0__Name: shard-a
+  Databases__0__Connection: /data/searchDB-shardA.db
+  Databases__1__Name: shard-b
+  Databases__1__Type: sqlite
+  Databases__1__Connection: /data/searchDB-shardB.db
+
+services:
+  search-api-1:
+    environment: *sharded-env
+  search-api-2:
+    environment: *sharded-env
+  search-api-3:
+    environment: *sharded-env

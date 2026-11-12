@@ -1,31 +1,38 @@
-﻿using System;
-using System.Collections.Generic;
-using Shared;
+﻿using System.Data.Common;
 using Shared.Model;
-using Microsoft.Data.Sqlite;
 
-namespace ConsoleSearch
+namespace SearchAPI.Data
 {
-    public class DatabaseSqlite : IDatabase
+    /// <summary>
+    /// Fælles implementation af IDatabase for SQLite og Postgres. De to gamle
+    /// klasser (DatabaseSqlite og DatabasePostgres) var identiske bortset fra
+    /// connection-typen, så den forskel er flyttet ud i en connection-factory
+    /// (se DatabaseFactory).
+    ///
+    /// Klassen er trådsikker, så den kan bruges som singleton i API'et:
+    /// der åbnes en (pooled) connection pr. kald, og ordbogen over ord caches
+    /// read-only første gang den skal bruges.
+    /// </summary>
+    public class SqlDatabase : IDatabase
     {
-        private SqliteConnection _connection;
+        private readonly Func<DbConnection> _connectionFactory;
+        private readonly Lazy<Dictionary<string, int>> _words;
 
-        private Dictionary<string, int> mWords = null;
-
-        public DatabaseSqlite()
+        public SqlDatabase(string name, Func<DbConnection> connectionFactory)
         {
-            var connectionStringBuilder = new SqliteConnectionStringBuilder();
-
-            connectionStringBuilder.DataSource = Paths.SQLITE_DATABASE;
-
-
-            _connection = new SqliteConnection(connectionStringBuilder.ConnectionString);
-
-            _connection.Open();
-
-
+            Name = name;
+            _connectionFactory = connectionFactory;
+            _words = new Lazy<Dictionary<string, int>>(GetAllWords, LazyThreadSafetyMode.ExecutionAndPublication);
         }
 
+        public string Name { get; }
+
+        private DbConnection Open()
+        {
+            var connection = _connectionFactory();
+            connection.Open();
+            return connection;
+        }
 
         // key is the id of the document, the value is number of search words in the document
         public List<KeyValuePair<int, int>> GetDocuments(List<int> wordIds)
@@ -34,27 +41,29 @@ namespace ConsoleSearch
 
             /* Example sql statement looking for doc id's that
                contain words with id 2 and 3
-            
+
                SELECT docId, COUNT(wordId) as count
                  FROM Occ
                 WHERE wordId in (2,3)
              GROUP BY docId
-             ORDER BY COUNT(wordId) DESC 
+             ORDER BY COUNT(wordId) DESC
              */
 
             var sql = "SELECT docId, COUNT(wordId) as count FROM Occ where ";
             sql += "wordId in " + AsString(wordIds) + " GROUP BY docId ";
             sql += "ORDER BY count DESC;";
 
-            var selectCmd = _connection.CreateCommand();
+            using var connection = Open();
+            using var selectCmd = connection.CreateCommand();
             selectCmd.CommandText = sql;
 
             using (var reader = selectCmd.ExecuteReader())
             {
                 while (reader.Read())
                 {
-                    var docId = reader.GetInt32(0);
-                    var count = reader.GetInt32(1);
+                    var docId = Convert.ToInt32(reader.GetValue(0));
+                    // COUNT er bigint i Postgres og integer i SQLite
+                    var count = Convert.ToInt32(reader.GetValue(1));
 
                     res.Add(new KeyValuePair<int, int>(docId, count));
                 }
@@ -63,47 +72,46 @@ namespace ConsoleSearch
             return res;
         }
 
-        private string AsString(List<int> x) => $"({string.Join(',', x)})";
-
-
-
-       
+        private static string AsString(List<int> x) => $"({string.Join(',', x)})";
 
         private Dictionary<string, int> GetAllWords()
         {
-            Dictionary<string, int> res = new Dictionary<string, int>();
+            var res = new Dictionary<string, int>();
 
-            var selectCmd = _connection.CreateCommand();
-            selectCmd.CommandText = "SELECT * FROM word";
+            using var connection = Open();
+            using var selectCmd = connection.CreateCommand();
+            selectCmd.CommandText = "SELECT id, name FROM word";
 
             using (var reader = selectCmd.ExecuteReader())
             {
                 while (reader.Read())
                 {
-                    var id = reader.GetInt32(0);
+                    var id = Convert.ToInt32(reader.GetValue(0));
                     var w = reader.GetString(1);
 
-                    res.Add(w, id);
+                    res[w] = id;
                 }
             }
             return res;
         }
-        
-        public BEDocument GetDocDetails(int docId)
+
+        public BEDocument? GetDocDetails(int docId)
         {
-            var selectCmd = _connection.CreateCommand();
-            selectCmd.CommandText = $"SELECT * FROM document where id = {docId}";
+            using var connection = Open();
+            using var selectCmd = connection.CreateCommand();
+            selectCmd.CommandText = $"SELECT id, url, idxTime, creationTime FROM document where id = {docId}";
 
             using (var reader = selectCmd.ExecuteReader())
             {
                 if (reader.Read())
                 {
-                    var id = reader.GetInt32(0);
-                    var url = reader.GetString(1);
-                    var idxTime = reader.GetString(2);
-                    var creationTime = reader.GetString(3);
-
-                    return new BEDocument { mId = id, mUrl = url, mIdxTime = idxTime, mCreationTime = creationTime };
+                    return new BEDocument
+                    {
+                        mId = Convert.ToInt32(reader.GetValue(0)),
+                        mUrl = reader.GetString(1),
+                        mIdxTime = reader.GetString(2),
+                        mCreationTime = reader.GetString(3)
+                    };
                 }
             }
             return null;
@@ -117,43 +125,45 @@ namespace ConsoleSearch
             sql += "wordId in " + AsString(wordIds) + " AND docId = " + docId;
             sql += " ORDER BY wordId;";
 
-            var selectCmd = _connection.CreateCommand();
-            selectCmd.CommandText = sql;
+            var present = new List<int>();
 
-            List<int> present = new List<int>();
+            using var connection = Open();
+            using var selectCmd = connection.CreateCommand();
+            selectCmd.CommandText = sql;
 
             using (var reader = selectCmd.ExecuteReader())
             {
                 while (reader.Read())
                 {
-                    var wordId = reader.GetInt32(0);
-                    present.Add(wordId);
+                    present.Add(Convert.ToInt32(reader.GetValue(0)));
                 }
             }
             var result = new List<int>(wordIds);
             foreach (var w in present)
                 result.Remove(w);
 
-
             return result;
         }
 
         public List<string> WordsFromIds(List<int> wordIds)
         {
+            var result = new List<string>();
+
+            if (wordIds.Count == 0)
+                return result;
+
             var sql = "SELECT name FROM Word where ";
             sql += "id in " + AsString(wordIds);
 
-            var selectCmd = _connection.CreateCommand();
+            using var connection = Open();
+            using var selectCmd = connection.CreateCommand();
             selectCmd.CommandText = sql;
-
-            List<string> result = new List<string>();
 
             using (var reader = selectCmd.ExecuteReader())
             {
                 while (reader.Read())
                 {
-                    var wordId = reader.GetString(0);
-                    result.Add(wordId);
+                    result.Add(reader.GetString(0));
                 }
             }
             return result;
@@ -161,15 +171,14 @@ namespace ConsoleSearch
 
         public List<int> GetWordIds(string[] query, out List<string> outIgnored)
         {
-            if (mWords == null)
-                mWords = GetAllWords();
+            var words = _words.Value;
             var res = new List<int>();
             var ignored = new List<string>();
 
             foreach (var aWord in query)
             {
-                if (mWords.ContainsKey(aWord))
-                    res.Add(mWords[aWord]);
+                if (words.TryGetValue(aWord, out var id))
+                    res.Add(id);
                 else
                     ignored.Add(aWord);
             }

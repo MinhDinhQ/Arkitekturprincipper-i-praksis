@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+.DS_Store
+
+# Databaser genereret af indexeren
+Data/*.db
+Data/*.db-*

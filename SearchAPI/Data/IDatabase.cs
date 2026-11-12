@@ -1,10 +1,14 @@
-﻿using System.Collections.Generic;
-using Shared.Model;
+﻿using Shared.Model;
 
-namespace ConsoleSearch
+namespace SearchAPI.Data
 {
     public interface IDatabase
     {
+        /// <summary>
+        /// Navn på databasen (bruges til logning og når der er flere shards).
+        /// </summary>
+        string Name { get; }
+
         /// <summary>
         /// Get id's for words in [query]. [outIgnored] contains those word from query that is
         /// not present in any document.
@@ -14,7 +18,7 @@ namespace ConsoleSearch
         /// <summary>
         /// Get document by its id
         /// </summary>
-        BEDocument GetDocDetails(int docId);
+        BEDocument? GetDocDetails(int docId);
 
         /// <summary>
         /// Perform the essential search for documents. It will return
