@@ -1,9 +1,15 @@
 # UML-diagrammer – søgemaskinen
 
 > AI (Claude): diagrammerne er genereret ud fra koden. Gennemgå dem, så I kan forklare hvert element.
-> Vises i VS Code (udvidelsen *Markdown Preview Mermaid Support*) og på GitHub.
+> Billederne ligger i `docs/uml/`. Retter I i Mermaid-kilden, så gendan billederne med
+> `npx @mermaid-js/mermaid-cli -i docs/UML.md -o docs/uml/out.md -e png` (eller se dem direkte
+> med VS Code-udvidelsen *Markdown Preview Mermaid Support*).
 
 ## 1. Klassediagram – søgning (Shared, SearchAPI og klienterne)
+
+![1-klasse-soegning](uml/1-klasse-soegning.png)
+
+<details><summary>Mermaid-kilde (rediger her)</summary>
 
 ```mermaid
 classDiagram
@@ -139,11 +145,17 @@ classDiagram
     ISearchLogic ..> SearchResult
 ```
 
+</details>
+
 **Pointer:**
 - `ISearchLogic` er kontrakten mellem klienter og søgelogik (y-skaleringen). Klienterne kender kun interfacet og får en `SearchApiProxy` fra deres factory.
 - `ShardedSearchLogic` er en **Composite**: den er selv en `ISearchLogic` og består af flere `ISearchLogic`-shards. Giver man den `SearchApiProxy`-objekter i stedet for `SearchLogic`, bliver det til løsning B (én API pr. shard).
 
 ## 2. Klassediagram – LoadBalancer
+
+![2-klasse-loadbalancer](uml/2-klasse-loadbalancer.png)
+
+<details><summary>Mermaid-kilde (rediger her)</summary>
 
 ```mermaid
 classDiagram
@@ -204,9 +216,15 @@ classDiagram
     StrategyFactory ..> ILoadBalancerStrategy : «create»
 ```
 
+</details>
+
 **Pointe:** Skeduleringen er et **Strategy-pattern**. Strategien kan skiftes i drift (`PUT /loadbalancer/strategy/{navn}`), og en ny strategi kræver kun en ny klasse.
 
 ## 3. Klassediagram – Indexer
+
+![3-klasse-indexer](uml/3-klasse-indexer.png)
+
+<details><summary>Mermaid-kilde (rediger her)</summary>
 
 ```mermaid
 classDiagram
@@ -237,9 +255,15 @@ classDiagram
     IndexerIDatabase <|.. DatabasePostgres
 ```
 
+</details>
+
 ## 4. Objektdiagram – sharded søgning i drift
 
 Et øjebliksbillede af objekterne i kørende tilstand med `docker-compose.sharded.yml`. Notation: `objektnavn : Klasse`.
+
+![4-objekt-sharded](uml/4-objekt-sharded.png)
+
+<details><summary>Mermaid-kilde (rediger her)</summary>
 
 ```mermaid
 classDiagram
@@ -296,9 +320,15 @@ classDiagram
     logicB --> dbB
 ```
 
+</details>
+
 **Pointer:** Instansen `i3` er markeret syg, så round robin springer den over (failover). `api1` har én `SearchLogic` pr. shard. search-api-2 og -3 har hver deres tilsvarende objektgraf, fordi de er kloner (x-skalering).
 
 ## 5. Deploymentdiagram – Docker Compose
+
+![5-deployment-docker](uml/5-deployment-docker.png)
+
+<details><summary>Mermaid-kilde (rediger her)</summary>
 
 ```mermaid
 flowchart TB
@@ -335,9 +365,15 @@ flowchart TB
     indexer -- "skriver .db-filer" --> vol
 ```
 
+</details>
+
 **Pointer:** SearchAPI-instanserne ligger kun på `backend` og kan ikke nås udefra. Kun loadbalanceren og web-appen har porte ud til værten. Databaserne er det eneste med tilstand, og de mountes read-only.
 
 ## 6. Deploymentdiagram – Kubernetes (minikube)
+
+![6-deployment-kubernetes](uml/6-deployment-kubernetes.png)
+
+<details><summary>Mermaid-kilde (rediger her)</summary>
 
 ```mermaid
 flowchart TB
@@ -371,9 +407,15 @@ flowchart TB
     graf -- PromQL --> prom
 ```
 
+</details>
+
 **Pointe:** I Kubernetes erstatter `Service` vores egen LoadBalancer, og `Deployment` sørger for at der altid kører 3 pods (selvhelende).
 
 ## 7. Sekvensdiagram – en søgning fra web-appen (sharded)
+
+![7-sekvens-soegning](uml/7-sekvens-soegning.png)
+
+<details><summary>Mermaid-kilde (rediger her)</summary>
 
 ```mermaid
 sequenceDiagram
@@ -406,3 +448,5 @@ sequenceDiagram
     Proxy-->>Web: SearchResult
     Web-->>Bruger: viser hits, score og "Besvaret af"
 ```
+
+</details>
