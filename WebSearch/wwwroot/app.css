@@ -1,0 +1,165 @@
+:root {
+    --navy: #1c2740;
+    --navy-2: #2b3a5c;
+    --gold: #b08d57;
+    --bg: #f6f4ef;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #6b7280;
+    --line: #e5e1d8;
+    --mark: #f6e3b4;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+}
+
+h1:focus { outline: none; }
+
+/* Topbar */
+.topbar {
+    background: var(--navy);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 56px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    border-radius: 4px;
+}
+.brand-name { font-family: var(--serif); font-size: 19px; letter-spacing: .3px; }
+.brand-sub { color: #c9cfdb; font-family: var(--sans); font-size: 13px; margin-left: 4px; text-transform: uppercase; letter-spacing: 1.5px; }
+.topnav { display: flex; gap: 22px; font-size: 14px; color: #c9cfdb; }
+.topnav .active { color: #fff; border-bottom: 2px solid var(--gold); padding-bottom: 4px; }
+
+/* Side */
+.page { max-width: 1240px; margin: 0 auto; padding: 24px; }
+
+.case {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+}
+.case-label { color: var(--gold); text-transform: uppercase; letter-spacing: 1.5px; font-size: 12px; font-weight: 600; }
+.case h1 { font-family: var(--serif); font-weight: normal; font-size: 28px; margin: 4px 0; color: var(--navy); }
+.case-meta { color: var(--muted); font-size: 13px; }
+.case-status { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #d4a72c; display: inline-block; }
+
+/* Søgefelt */
+.searchbar { display: flex; gap: 8px; margin-bottom: 14px; }
+.searchbar input {
+    flex: 1;
+    padding: 12px 14px;
+    font-size: 16px;
+    border: 1px solid #cfc9bc;
+    border-radius: 6px;
+    background: #fff;
+}
+.searchbar input:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+.searchbar select { padding: 0 10px; border: 1px solid #cfc9bc; border-radius: 6px; background: #fff; }
+.searchbar button {
+    padding: 0 22px;
+    background: var(--navy);
+    color: #fff;
+    border: 0;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+}
+.searchbar button:hover { background: var(--navy-2); }
+.searchbar button:disabled { opacity: .6; cursor: default; }
+
+.summary { font-size: 14px; margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 4px; }
+.muted { color: var(--muted); }
+.notice.error { background: #fdecec; color: #8a1c1c; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; }
+
+.empty { color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 22px; }
+.empty p { margin: 4px 0; }
+
+/* Resultater + detaljevisning */
+.layout { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+.layout.with-detail { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+.results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.result {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 3px solid transparent;
+    border-radius: 8px;
+    padding: 14px 16px;
+    cursor: pointer;
+}
+.result:hover { border-left-color: var(--gold); }
+.result.selected { border-left-color: var(--navy); box-shadow: 0 1px 4px rgba(28, 39, 64, .12); }
+
+.result-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.subject { font-family: var(--serif); font-size: 17px; color: var(--navy); }
+.score { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.bar { width: 60px; height: 6px; background: #ece7dc; border-radius: 3px; overflow: hidden; display: inline-block; }
+.bar span { display: block; height: 100%; background: var(--gold); }
+
+.meta { font-size: 13px; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
+.arrow, .sep { color: #b6b0a3; }
+.folder { background: #efebe2; border-radius: 3px; padding: 0 6px; }
+.snippet { margin: 8px 0 0; line-height: 1.5; font-size: 14px; }
+.missing { font-size: 12px; color: #9a6b1f; margin-top: 6px; }
+mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 2px; }
+
+.detail {
+    position: sticky;
+    top: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 20px;
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+}
+.detail h2 { font-family: var(--serif); font-weight: normal; color: var(--navy); margin: 0 28px 12px 0; font-size: 21px; }
+.detail .close { position: absolute; top: 12px; right: 12px; background: none; border: 0; font-size: 16px; cursor: pointer; color: var(--muted); }
+.detail dl { display: grid; grid-template-columns: 90px 1fr; gap: 4px 10px; font-size: 13px; margin: 0 0 14px; }
+.detail dt { color: var(--muted); }
+.detail dd { margin: 0; word-break: break-word; }
+.detail .path { font-family: ui-monospace, monospace; font-size: 12px; }
+.detail .body {
+    white-space: pre-wrap;
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.55;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+    margin: 0;
+}
+
+@media (max-width: 860px) {
+    .layout.with-detail { grid-template-columns: 1fr; }
+    .detail { position: static; max-height: none; }
+    .topnav { display: none; }
+}
+
+/* Fra skabelonen */
+.blazor-error-boundary { background: #b32121; padding: 1rem; color: white; }
+.blazor-error-boundary::after { content: "Der opstod en fejl." }

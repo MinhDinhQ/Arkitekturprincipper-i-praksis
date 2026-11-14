@@ -1,0 +1,166 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using ConsoleSearch
+@using WebSearch.Services
+@inject SearchLogic SearchLogic
+
+<PageTitle>E-discovery · Sag 117/2026</PageTitle>
+
+<header class="topbar">
+    <div class="brand">
+        <span class="brand-mark">§</span>
+        <span class="brand-name">Juris <span class="brand-sub">E-discovery</span></span>
+    </div>
+    <nav class="topnav">
+        <span class="active">Søgning</span>
+    </nav>
+</header>
+
+<main class="page">
+    <section class="case">
+        <div>
+            <div class="case-label">Sag 117/2026</div>
+            <h1>Modpartens udlevering – Enron Corp.</h1>
+            <div class="case-meta">Erhvervssag · Retsmøde 2. december 2026 · Ansvarlig: partner</div>
+        </div>
+        <div class="case-status">
+            <span class="dot"></span> Indeks: fuld genindeksering
+        </div>
+    </section>
+
+    <form class="searchbar" @onsubmit="SearchAsync">
+        <input @bind="query" placeholder="Søg i udleverede mails – fx: gas price california" autofocus />
+        <select @bind="maxAmount" title="Antal resultater">
+            <option value="10">10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+        </select>
+        <button type="submit" disabled="@searching">@(searching ? "Søger…" : "Søg")</button>
+    </form>
+
+    @if (error != null)
+    {
+        <div class="notice error">@error</div>
+    }
+
+    @if (result != null)
+    {
+        <div class="summary">
+            <span><strong>@result.Hits.ToString("N0")</strong> dokumenter indeholder mindst ét søgeord</span>
+            <span class="muted">· viser de @result.DocumentHits.Count mest relevante · @result.TimeUsed.TotalMilliseconds.ToString("F0") ms</span>
+            @if (result.Ignored.Count > 0)
+            {
+                <span class="muted">· ikke fundet i sagen: <em>@string.Join(", ", result.Ignored)</em></span>
+            }
+        </div>
+
+        <div class="layout @(selected != null ? "with-detail" : "")">
+            <ol class="results">
+                @foreach (var hit in hits)
+                {
+                    <li class="result @(selected == hit ? "selected" : "")" @onclick="() => selected = hit">
+                        <div class="result-head">
+                            <span class="subject">@hit.Mail.Subject</span>
+                            <span class="score" title="Andel af søgeordene i dokumentet">
+                                <span class="bar"><span style="width:@((int)(hit.Score * 100))%"></span></span>
+                                @hit.Score.ToString("P0")
+                            </span>
+                        </div>
+                        <div class="meta">
+                            <span>@Short(hit.Mail.From)</span>
+                            <span class="arrow">→</span>
+                            <span>@Short(hit.Mail.To)</span>
+                            <span class="sep">·</span>
+                            <span>@FormatDate(hit.Mail.Date)</span>
+                            @if (hit.Mail.Folder.Length > 0)
+                            {
+                                <span class="sep">·</span>
+                                <span class="folder">@hit.Mail.Folder</span>
+                            }
+                        </div>
+                        <p class="snippet">@((MarkupString)MailReader.Highlight(MailReader.Snippet(hit.Mail.Body, terms), terms))</p>
+                        @if (hit.Hit.Missing.Count > 0)
+                        {
+                            <div class="missing">Mangler: @string.Join(", ", hit.Hit.Missing)</div>
+                        }
+                    </li>
+                }
+            </ol>
+
+            @if (selected != null)
+            {
+                <aside class="detail">
+                    <button class="close" @onclick="() => selected = null" title="Luk">✕</button>
+                    <h2>@selected.Mail.Subject</h2>
+                    <dl>
+                        <dt>Fra</dt><dd>@selected.Mail.From</dd>
+                        <dt>Til</dt><dd>@selected.Mail.To</dd>
+                        <dt>Dato</dt><dd>@FormatDate(selected.Mail.Date)</dd>
+                        <dt>Fil</dt><dd class="path">@selected.Hit.Document.mUrl</dd>
+                        <dt>Indekseret</dt><dd>@selected.Hit.Document.mIdxTime</dd>
+                    </dl>
+                    <pre class="body">@((MarkupString)MailReader.Highlight(selected.Mail.Body, terms))</pre>
+                </aside>
+            }
+        </div>
+    }
+    else if (!searching)
+    {
+        <div class="empty">
+            <p>Søg på tværs af alle mails i sagen. Resultaterne rangeres efter, hvor mange af søgeordene mailen indeholder.</p>
+            <p class="muted">Eksempler: <em>gas price</em> · <em>california contract</em> · <em>meeting tomorrow</em></p>
+        </div>
+    }
+</main>
+
+@code {
+    private record Row(DocumentHit Hit, Mail Mail, double Score);
+
+    private string query = "";
+    private int maxAmount = 25;
+    private bool searching;
+    private string? error;
+    private SearchResult? result;
+    private List<Row> hits = new();
+    private string[] terms = Array.Empty<string>();
+    private Row? selected;
+
+    private async Task SearchAsync()
+    {
+        var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0) return;
+
+        searching = true;
+        error = null;
+        selected = null;
+        try
+        {
+            // Samme søgelogik som ConsoleSearch
+            result = await Task.Run(() => SearchLogic.Search(words, maxAmount));
+            terms = words;
+            hits = result.DocumentHits
+                .Select(h => new Row(h, MailReader.Read(h.Document.mUrl), (double)h.NoOfHits / words.Length))
+                .ToList();
+        }
+        catch (Exception e)
+        {
+            result = null;
+            error = $"Søgningen fejlede: {e.Message}";
+        }
+        finally
+        {
+            searching = false;
+        }
+    }
+
+    // "James D Steffes, Joe Hartsoe, ..." -> "James D Steffes +11"
+    private static string Short(string people)
+    {
+        var parts = people.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length == 0) return "(ukendt)";
+        return parts.Length == 1 ? parts[0] : $"{parts[0]} +{parts.Length - 1}";
+    }
+
+    private static string FormatDate(DateTimeOffset? date) =>
+        date?.ToString("d. MMM yyyy", new System.Globalization.CultureInfo("da-DK")) ?? "ukendt dato";
+}
