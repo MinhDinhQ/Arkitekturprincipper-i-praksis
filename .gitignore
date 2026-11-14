@@ -8,3 +8,7 @@ obj/
 # Databaser genereret af indexeren
 Data/*.db
 Data/*.db-*
+
+# Testsag og logs fra måle-scriptene
+Data/sag/
+Data/logs/

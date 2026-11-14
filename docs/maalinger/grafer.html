@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Før-målinger</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --page: #f9f9f7;
+    --surface-1: #fcfcfb;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --axis: #c3c2b7;
+    --border: rgba(11, 11, 11, 0.10);
+    --series-1: #2a78d6;
+    --series-2: #eb6834;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7;
+      --grid: #2c2c2a; --axis: #383835; --border: rgba(255, 255, 255, 0.10);
+      --series-1: #3987e5; --series-2: #d95926;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255, 255, 255, 0.10);
+    --series-1: #3987e5; --series-2: #d95926;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .viz-root {
+    background: var(--page);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 24px 16px 48px;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+  .lede { color: var(--text-secondary); margin: 0 0 24px; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 18px 14px;
+    position: relative;
+  }
+  .card h2 { font-size: 15px; font-weight: 600; margin: 0; }
+  .card .req { font-size: 12px; color: var(--text-secondary); margin: 2px 0 10px; }
+  .card .note { font-size: 12px; color: var(--text-secondary); margin: 8px 0 0; line-height: 1.45; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: inherit; }
+  .tick { fill: var(--muted); font-size: 11px; }
+  .gridline { stroke: var(--grid); stroke-width: 1; }
+  .baseline { stroke: var(--axis); stroke-width: 1; }
+  .threshold { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .threshold-label { fill: var(--text-secondary); font-size: 11px; font-weight: 600; }
+  .value { fill: var(--text-primary); font-size: 11px; font-weight: 600; }
+  .value-in { fill: #ffffff; font-size: 11px; font-weight: 600; }
+  .hit { fill: transparent; cursor: default; }
+  .stat { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 4px; flex-wrap: wrap; }
+  .stat .big { font-size: 44px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat .of { font-size: 16px; color: var(--text-secondary); }
+  .bar-track { height: 10px; border-radius: 5px; background: var(--grid); overflow: hidden; margin: 10px 0 6px; }
+  .bar-track div { height: 100%; background: var(--series-1); border-radius: 5px; }
+  details { margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
+  details table { border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  details th, details td { text-align: left; padding: 3px 10px 3px 0; border-bottom: 1px solid var(--grid); }
+  #tooltip {
+    position: fixed; pointer-events: none; z-index: 10; opacity: 0;
+    background: var(--surface-1); color: var(--text-primary);
+    border: 1px solid var(--border); border-radius: 6px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.12);
+    padding: 7px 9px; font-size: 12px; line-height: 1.45; max-width: 240px;
+    transition: opacity .08s;
+  }
+  #tooltip b { font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <h1>Før-målinger af søgemaskinen</h1>
+  <p class="lede">Det nuværende system målt mod kravene K1–K3 og B1. Pilotkørsel 14.11.2026 på udviklerens MacBook Pro. Data: <code>resultater.csv</code>.</p>
+
+  <div class="grid">
+    <section class="card" id="k1">
+      <h2>K1 · Tid fra udlevering til søgbar</h2>
+      <p class="req">Krav: under 5 minutter</p>
+      <div id="k1-chart"></div>
+      <p class="note">Hele sagen indekseres forfra ved hver udlevering, så tiden vokser med sagens samlede størrelse og ikke med udleveringens.</p>
+      <details><summary>Vis tabel</summary><table id="k1-table"></table></details>
+    </section>
+
+    <section class="card" id="k2-speed">
+      <h2>K2 · Indekseringshastighed</h2>
+      <p class="req">Én indexer – mails pr. sekund</p>
+      <div id="k2-chart"></div>
+      <p class="note">Indexeren bliver langsommere, jo større databasen er. Flere indexere kan ikke hjælpe (se næste graf).</p>
+      <details><summary>Vis tabel</summary><table id="k2-table"></table></details>
+    </section>
+
+    <section class="card" id="k2-parallel">
+      <h2>K2 · To indexere samtidig</h2>
+      <p class="req">Krav: 2× kapacitet giver ≥ 1,6× hastighed</p>
+      <div class="stat"><span class="big">416</span><span class="of">af 7.932 mails indekseret</span></div>
+      <div class="bar-track" role="img" aria-label="416 af 7.932 mails, 5 procent"><div style="width: 5.2%"></div></div>
+      <p class="note"><b>Begge indexere crashede efter 5 sekunder.</b> Fejlen <code>UNIQUE constraint failed: word.id</code> viser årsagen: hver indexer tildeler ord-id'er i sin egen hukommelse, så to indexere giver samme id til forskellige ord.</p>
+    </section>
+
+    <section class="card" id="k3">
+      <h2>K3 · Mails efter et crash</h2>
+      <p class="req">Krav: 0 tabte mails</p>
+      <div class="legend"><span><i style="background: var(--series-1)"></i>Indekseret</span><span><i style="background: var(--series-2)"></i>Mangler</span></div>
+      <div id="k3-chart"></div>
+      <p class="note">Systemet registrerer ingen steder, hvilke mails der mangler. Tallene her er fundet ved at sammenligne filerne med databasen udefra.</p>
+      <details><summary>Vis tabel</summary><table id="k3-table"></table></details>
+    </section>
+
+    <section class="card" id="b1">
+      <h2>B1 · Søgetid (p95)</h2>
+      <p class="req">Krav: under 1 sekund</p>
+      <div class="legend"><span><i style="background: var(--series-1)"></i>Uden indeksering</span><span><i style="background: var(--series-2)"></i>Under indeksering</span></div>
+      <div id="b1-chart"></div>
+      <p class="note">p95 = 95 % af søgningerne er hurtigere end dette. På den store sag er søgningen for langsom selv uden indeksering. Tallet uden indeksering ved 7.932 mails bygger kun på 10 søgninger.</p>
+      <details><summary>Vis tabel</summary><table id="b1-table"></table></details>
+    </section>
+
+    <section class="card" id="b1-hits">
+      <h2>B1 · Samme søgning, forskellige svar</h2>
+      <p class="req">Søgningen "california contract" gentaget, mens indexeren kører</p>
+      <div class="legend"><span><i style="background: var(--series-1)"></i>Før indeksering</span><span><i style="background: var(--series-2)"></i>Under indeksering</span></div>
+      <div id="hits-chart"></div>
+      <p class="note">Indexeren sletter tabellerne og bygger dem op igen, så søgningen ser kun en del af mailene. En advokat får færre beviser at se – uden advarsel.</p>
+      <details><summary>Vis tabel</summary><table id="hits-table"></table></details>
+    </section>
+  </div>
+</div>
+</div>
+<div id="tooltip" role="tooltip"></div>
+
+<script>
+// ---------- Data (fra docs/maalinger/resultater.csv) ----------
+const K1 = [
+  { label: "Udl. 1", mails: 7932, secs: 57.4 },
+  { label: "Udl. 2", mails: 19762, secs: 214.6 },
+  { label: "Udl. 3", mails: 29116, secs: 299.0 },
+  { label: "Udl. 4", mails: 50850, secs: 772.1 },
+];
+const SPEED = [
+  { mails: 7932, rate: 138 }, { mails: 19762, rate: 92 },
+  { mails: 29116, rate: 97 }, { mails: 50850, rate: 66 },
+];
+const K3 = [
+  { label: "Crash efter 10 s · 7.932 mails", done: 1434, missing: 6498 },
+  { label: "Crash efter 30 s · 50.850 mails", done: 50850 - 46117, missing: 46117 },
+];
+const B1 = [
+  { label: "7.932 mails", without: 668, during: 6893 },
+  { label: "50.850 mails", without: 3811, during: 8052 },
+];
+const HITS = [
+  { label: "Før", hits: 394, during: false },
+  { label: "Under 1", hits: 54, during: true },
+  { label: "Under 2", hits: 136, during: true },
+  { label: "Under 3", hits: 170, during: true },
+];
+
+// ---------- Hjælpere ----------
+const NS = "http://www.w3.org/2000/svg";
+const fmt = n => n.toLocaleString("da-DK");
+const el = (tag, attrs = {}, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const text = (parent, x, y, str, cls, anchor = "middle") => {
+  const t = el("text", { x, y, class: cls, "text-anchor": anchor }, parent);
+  t.textContent = str; return t;
+};
+const tip = document.getElementById("tooltip");
+function hover(target, html) {
+  const show = e => {
+    tip.innerHTML = html; tip.style.opacity = 1;
+    const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+    tip.style.left = x + "px"; tip.style.top = (e.clientY + 14) + "px";
+  };
+  target.addEventListener("mousemove", show);
+  target.addEventListener("mouseleave", () => tip.style.opacity = 0);
+}
+function niceMax(v) {
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p;
+}
+function table(id, head, rows) {
+  const t = document.getElementById(id);
+  t.innerHTML = "<tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr>" +
+    rows.map(r => "<tr>" + r.map(c => `<td>${c}</td>`).join("") + "</tr>").join("");
+}
+// Søjle med 4px runde hjørner i toppen, flad mod baseline
+function barPath(x, y, w, h, r = 4) {
+  r = Math.min(r, w / 2, h);
+  return `M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h} Z`;
+}
+
+// ---------- Linjegraf (én serie) ----------
+function lineChart(host, data, { x, y, yMax, yTicks, yFmt, xFmt, xTitle, threshold, pointLabel, tipHtml }) {
+  const W = 480, H = 266, m = { t: 18, r: 22, b: 50, l: 48 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, host);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const xMax = niceMax(Math.max(...data.map(x)));
+  const sx = v => m.l + (v / xMax) * iw;
+  const sy = v => m.t + ih - (v / yMax) * ih;
+  yTicks.forEach(v => {
+    el("line", { x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v), class: v === 0 ? "baseline" : "gridline" }, svg);
+    text(svg, m.l - 8, sy(v) + 4, yFmt(v), "tick", "end");
+  });
+  [0, xMax / 4, xMax / 2, 3 * xMax / 4, xMax].forEach(v => text(svg, sx(v), m.t + ih + 18, xFmt(v), "tick"));
+  if (xTitle) text(svg, m.l + iw / 2, H - 6, xTitle, "tick");
+  if (threshold) {
+    el("line", { x1: m.l, x2: W - m.r, y1: sy(threshold.v), y2: sy(threshold.v), class: "threshold" }, svg);
+    text(svg, W - m.r, sy(threshold.v) - 6, threshold.label, "threshold-label", "end");
+  }
+  el("polyline", {
+    points: data.map(d => `${sx(x(d))},${sy(y(d))}`).join(" "),
+    fill: "none", stroke: "var(--series-1)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round",
+  }, svg);
+  data.forEach((d, i) => {
+    el("circle", { cx: sx(x(d)), cy: sy(y(d)), r: 5, fill: "var(--series-1)", stroke: "var(--surface-1)", "stroke-width": 2 }, svg);
+    if (pointLabel) {
+      const last = i === data.length - 1;
+      const onLine = threshold && Math.abs(sy(y(d)) - sy(threshold.v)) < 14;
+      if (onLine) text(svg, sx(x(d)) + 10, sy(y(d)) + 18, pointLabel(d), "value", "start");
+      else text(svg, sx(x(d)) + (last ? -10 : 0), sy(y(d)) - 11, pointLabel(d), "value", last ? "end" : "middle");
+    }
+    hover(el("circle", { cx: sx(x(d)), cy: sy(y(d)), r: 16, class: "hit" }, svg), tipHtml(d));
+  });
+}
+
+// ---------- Grupperet søjlediagram (to serier) ----------
+function groupedBars(host, data, keys, { yMax, yTicks, yFmt, threshold, tipHtml }) {
+  const W = 480, H = 250, m = { t: 18, r: 22, b: 34, l: 52 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, host);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const sy = v => m.t + ih - (v / yMax) * ih;
+  yTicks.forEach(v => {
+    el("line", { x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v), class: v === 0 ? "baseline" : "gridline" }, svg);
+    text(svg, m.l - 8, sy(v) + 4, yFmt(v), "tick", "end");
+  });
+  const band = iw / data.length, bw = 56, gap = 2;
+  data.forEach((d, i) => {
+    const cx = m.l + band * i + band / 2;
+    text(svg, cx, H - 12, d.label, "tick");
+    keys.forEach((k, j) => {
+      const x = cx - bw - gap / 2 + j * (bw + gap), v = d[k.key];
+      el("path", { d: barPath(x, sy(v), bw, sy(0) - sy(v)), fill: k.color }, svg);
+      text(svg, x + bw / 2, sy(v) - 6, yFmt(v), "value");
+      hover(el("rect", { x, y: m.t, width: bw, height: ih, class: "hit" }, svg), tipHtml(d, k));
+    });
+  });
+  if (threshold) {
+    el("line", { x1: m.l, x2: W - m.r, y1: sy(threshold.v), y2: sy(threshold.v), class: "threshold" }, svg);
+    text(svg, m.l + iw / 2, sy(threshold.v) - 6, threshold.label, "threshold-label", "middle");
+  }
+}
+
+// ---------- Simpelt søjlediagram med farve pr. søjle ----------
+function bars(host, data, { yMax, yTicks, color, tipHtml }) {
+  const W = 480, H = 230, m = { t: 18, r: 22, b: 34, l: 44 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, host);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const sy = v => m.t + ih - (v / yMax) * ih;
+  yTicks.forEach(v => {
+    el("line", { x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v), class: v === 0 ? "baseline" : "gridline" }, svg);
+    text(svg, m.l - 8, sy(v) + 4, fmt(v), "tick", "end");
+  });
+  const band = iw / data.length, bw = 52;
+  data.forEach((d, i) => {
+    const x = m.l + band * i + (band - bw) / 2;
+    el("path", { d: barPath(x, sy(d.hits), bw, sy(0) - sy(d.hits)), fill: color(d) }, svg);
+    text(svg, x + bw / 2, sy(d.hits) - 6, fmt(d.hits), "value");
+    text(svg, x + bw / 2, H - 12, d.label, "tick");
+    hover(el("rect", { x: x - 6, y: m.t, width: bw + 12, height: ih, class: "hit" }, svg), tipHtml(d));
+  });
+}
+
+// ---------- Vandret stablet 100 %-søjle ----------
+function stacked100(host, data, { tipHtml }) {
+  const W = 480, rowH = 30, labelH = 18, rowGap = 22, m = { t: 4, r: 4, b: 6, l: 4 };
+  const H = m.t + data.length * (labelH + rowH + rowGap) - rowGap + m.b;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, host);
+  const iw = W - m.l - m.r;
+  data.forEach((d, i) => {
+    const y0 = m.t + i * (labelH + rowH + rowGap);
+    text(svg, m.l, y0 + 12, d.label, "tick", "start");
+    const total = d.done + d.missing, y = y0 + labelH;
+    const w1 = Math.max(4, iw * d.done / total), gap = 2, w2 = iw - w1 - gap;
+    el("rect", { x: m.l, y, width: w1, height: rowH, rx: 4, fill: "var(--series-1)" }, svg);
+    el("rect", { x: m.l + w1 + gap, y, width: w2, height: rowH, rx: 4, fill: "var(--series-2)" }, svg);
+    const pDone = Math.round(100 * d.done / total), pMiss = 100 - pDone;
+    if (w1 > 70) text(svg, m.l + 10, y + 19, `${fmt(d.done)} (${pDone} %)`, "value-in", "start");
+    else if (w1 > 30) text(svg, m.l + w1 / 2, y + 19, `${pDone} %`, "value-in", "middle");
+    text(svg, W - m.r - 10, y + 19, `${fmt(d.missing)} mangler (${pMiss} %)`, "value-in", "end");
+    hover(el("rect", { x: m.l, y, width: iw, height: rowH, class: "hit" }, svg), tipHtml(d, pDone, pMiss));
+  });
+}
+
+// ---------- Tegn graferne ----------
+lineChart(document.getElementById("k1-chart"), K1, {
+  x: d => d.mails, y: d => d.secs, yMax: 900, yTicks: [0, 300, 600, 900],
+  yFmt: v => v === 0 ? "0" : `${v / 60} min`, xFmt: v => v === 0 ? "0" : fmt(v), xTitle: "Mails i sagen",
+  threshold: { v: 300, label: "Krav: 5 min" },
+  pointLabel: d => d.secs >= 120 ? `${(d.secs / 60).toFixed(1).replace(".", ",")} min` : `${Math.round(d.secs)} s`,
+  tipHtml: d => `<b>${d.label}</b><br>${fmt(d.mails)} mails i sagen<br>Tid til søgbar: <b>${(d.secs / 60).toFixed(1).replace(".", ",")} min</b> (${fmt(d.secs)} s)`,
+});
+table("k1-table", ["Udlevering", "Mails i sagen", "Tid til søgbar"], K1.map(d => [d.label, fmt(d.mails), `${fmt(d.secs)} s`]));
+
+lineChart(document.getElementById("k2-chart"), SPEED, {
+  x: d => d.mails, y: d => d.rate, yMax: 150, yTicks: [0, 50, 100, 150],
+  yFmt: v => fmt(v), xFmt: v => v === 0 ? "0" : fmt(v), xTitle: "Mails i sagen",
+  pointLabel: d => `${d.rate}/s`,
+  tipHtml: d => `<b>${fmt(d.mails)} mails i sagen</b><br>${d.rate} mails pr. sekund`,
+});
+table("k2-table", ["Mails i sagen", "Mails pr. sekund"], SPEED.map(d => [fmt(d.mails), d.rate]));
+
+stacked100(document.getElementById("k3-chart"), K3, {
+  tipHtml: (d, pDone, pMiss) => `<b>${d.label}</b><br>Indekseret: ${fmt(d.done)} (${pDone} %)<br>Mangler: <b>${fmt(d.missing)}</b> (${pMiss} %)`,
+});
+table("k3-table", ["Scenarie", "Indekseret", "Mangler"], K3.map(d => [d.label, fmt(d.done), fmt(d.missing)]));
+
+groupedBars(document.getElementById("b1-chart"), B1,
+  [{ key: "without", name: "Uden indeksering", color: "var(--series-1)" },
+   { key: "during", name: "Under indeksering", color: "var(--series-2)" }], {
+  yMax: 9000, yTicks: [0, 3000, 6000, 9000],
+  yFmt: v => v === 0 ? "0" : `${(v / 1000).toFixed(1).replace(".", ",")} s`,
+  threshold: { v: 1000, label: "Krav: 1 s" },
+  tipHtml: (d, k) => `<b>${d.label} · ${k.name}</b><br>p95: <b>${(d[k.key] / 1000).toFixed(1).replace(".", ",")} s</b> (${fmt(d[k.key])} ms)`,
+});
+table("b1-table", ["Sagens størrelse", "Uden indeksering", "Under indeksering"], B1.map(d => [d.label, `${fmt(d.without)} ms`, `${fmt(d.during)} ms`]));
+
+bars(document.getElementById("hits-chart"), HITS, {
+  yMax: 400, yTicks: [0, 100, 200, 300, 400],
+  color: d => d.during ? "var(--series-2)" : "var(--series-1)",
+  tipHtml: d => `<b>${d.during ? "Under indeksering" : "Før indeksering"}</b><br>"california contract": <b>${fmt(d.hits)}</b> hits${d.during ? `<br>${fmt(394 - d.hits)} mails mangler i svaret` : ""}`,
+});
+table("hits-table", ["Søgning", "Hits"], HITS.map(d => [d.label, fmt(d.hits)]));
+</script>
+</body>
+</html>

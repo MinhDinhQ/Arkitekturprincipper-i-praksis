@@ -1,0 +1,23 @@
+tidspunkt;test;maaling;vaerdi;enhed;mails_i_sagen;note
+2026-11-14 15:16:58;K1;tid_til_soegbar;57.4;s;7932;fuld genindeksering
+2026-11-14 15:16:58;K1;hastighed;138;mails/s;7932;1 indexer
+2026-11-14 15:17:30;B1;svartid_p95;668;ms;7932;uden indeksering, 10/10 besvaret
+2026-11-14 15:19:00;B1;svartid_p95;5627;ms;7932;med indeksering, 20/20 besvaret
+2026-11-14 15:20:37;B1;svartid_p95;6893;ms;7932;med indeksering, 20/20 besvaret
+2026-11-14 15:20:37;B1;ufuldstaendige_svar;6;søgeord;7932;med indeksering: samme søgning gav forskelligt antal hits
+2026-11-14 15:21:01;K3;mangler_efter_crash;6498;mails;7932;crash efter 10s, 1 halvt indekseret, ingen registrering
+2026-11-14 15:21:47;K2;to_indexere_samtidig;416;dokumenter;7932;fejl: A exit 134, B exit 134, 416 af 7932 dokumenter
+2026-11-14 15:23:49;K1;tid_til_soegbar;60.9;s;7932;fuld genindeksering
+2026-11-14 15:23:49;K1;hastighed;130;mails/s;7932;1 indexer
+2026-11-14 15:31:54;K1;tid_til_soegbar;214.6;s;19762;fuld genindeksering
+2026-11-14 15:31:54;K1;hastighed;92;mails/s;19762;1 indexer
+2026-11-14 15:41:05;K1;tid_til_soegbar;299.0;s;29116;fuld genindeksering
+2026-11-14 15:41:05;K1;hastighed;97;mails/s;29116;1 indexer
+2026-11-14 15:54:10;K1;tid_til_soegbar;772.1;s;50850;fuld genindeksering
+2026-11-14 15:54:11;K1;hastighed;66;mails/s;50850;1 indexer
+2026-11-14 15:59:37;B1;svartid_p95;3811;ms;50850;uden indeksering, 30/30 besvaret
+2026-11-14 16:11:13;B1;svartid_p95;8052;ms;50850;med indeksering, 30/30 besvaret
+2026-11-14 16:11:13;B1;ufuldstaendige_svar;6;søgeord;50850;med indeksering: samme søgning gav forskelligt antal hits
+2026-11-14 16:11:45;K3;mangler_efter_crash;46117;mails;50850;crash efter 30s, 1 halvt indekseret, ingen registrering
+2026-11-14 16:24:49;K1;tid_til_soegbar;783.2;s;50850;fuld genindeksering
+2026-11-14 16:24:50;K1;hastighed;65;mails/s;50850;1 indexer
