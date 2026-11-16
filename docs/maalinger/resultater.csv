@@ -21,3 +21,30 @@ tidspunkt;test;maaling;vaerdi;enhed;mails_i_sagen;note
 2026-11-14 16:11:45;K3;mangler_efter_crash;46117;mails;50850;crash efter 30s, 1 halvt indekseret, ingen registrering
 2026-11-14 16:24:49;K1;tid_til_soegbar;783.2;s;50850;fuld genindeksering
 2026-11-14 16:24:50;K1;hastighed;65;mails/s;50850;1 indexer
+2026-11-16 12:43:45;K2-efter;hastighed_1_workers;189;mails/s;50850;udlevering 4: 21734 mails på 115.2 s
+2026-11-16 12:44:51;K2-efter;hastighed_2_workers;348;mails/s;50850;udlevering 4: 21734 mails på 62.4 s
+2026-11-16 12:45:34;K2-efter;hastighed_4_workers;533;mails/s;50850;udlevering 4: 21734 mails på 40.8 s
+2026-11-16 12:47:51;K2-efter;hastighed_1_workers;190;mails/s;50850;udlevering 4: 21734 mails på 114.5 s
+2026-11-16 12:48:54;K2-efter;hastighed_2_workers;362;mails/s;50850;udlevering 4: 21734 mails på 60.0 s
+2026-11-16 12:49:37;K2-efter;hastighed_4_workers;555;mails/s;50850;udlevering 4: 21734 mails på 39.2 s
+2026-11-16 12:50:27;K2-efter;hastighed_8_workers;611;mails/s;50850;udlevering 4: 21734 mails på 35.6 s
+2026-11-16 13:07:39;K3-efter;mangler_efter_worker_crash;0;mails;21734;2 workers, w1 dræbt med kill -9 efter 3042 mails - 21734/21734 indekseret, 0 dubletter, 0 halve
+2026-11-16 13:21:49;K1-efter;tid_til_soegbar_udlevering_1;13.6;s;7932;4 workers, løbende indeksering, 0 fejlet
+2026-11-16 13:21:49;K1-efter;tid_til_soegbar_udlevering_2;21.7;s;11830;4 workers, løbende indeksering, 0 fejlet
+2026-11-16 13:21:49;K1-efter;tid_til_soegbar_udlevering_3;16.5;s;9354;4 workers, løbende indeksering, 0 fejlet
+2026-11-16 13:21:49;K1-efter;tid_til_soegbar_udlevering_4;45.1;s;21734;4 workers, løbende indeksering, 0 fejlet
+2026-11-16 13:46:23;K2-efter;hastighed_8_workers_1_shards;517;mails/s;50850;udlevering 4: 21734 mails på 42.0 s
+2026-11-16 13:47:08;K2-efter;hastighed_8_workers_3_shards;517;mails/s;50850;udlevering 4: 21734 mails på 42.0 s
+2026-11-16 13:48:28;K2-efter;hastighed_8_workers_1_shards;527;mails/s;50850;udlevering 4: 21734 mails på 41.2 s
+2026-11-16 13:49:10;K2-efter;hastighed_8_workers_3_shards;557;mails/s;50850;udlevering 4: 21734 mails på 39.0 s
+2026-11-16 13:50:25;K2-efter;hastighed_16_workers_3_shards;518;mails/s;50850;udlevering 4: 21734 mails på 41.9 s
+2026-11-16 13:53:14;K1-efter;tid_til_soegbar_udlevering_1;15.5;s;7932;4 workers, løbende indeksering, 0 fejlet
+2026-11-16 13:53:14;K1-efter;tid_til_soegbar_udlevering_2;23.4;s;11830;4 workers, løbende indeksering, 0 fejlet
+2026-11-16 13:53:14;K1-efter;tid_til_soegbar_udlevering_3;17.3;s;9354;4 workers, løbende indeksering, 0 fejlet
+2026-11-16 13:53:14;K1-efter;tid_til_soegbar_udlevering_4;50.0;s;21734;4 workers, løbende indeksering, 0 fejlet
+2026-11-16 13:55:17;K1-efter;tid_til_soegbar_udlevering_1;16.7;s;7932;4 workers, løbende indeksering, 0 fejlet
+2026-11-16 13:55:17;K1-efter;tid_til_soegbar_udlevering_2;20.9;s;11830;4 workers, løbende indeksering, 0 fejlet
+2026-11-16 13:55:17;K1-efter;tid_til_soegbar_udlevering_3;17.1;s;9354;4 workers, løbende indeksering, 0 fejlet
+2026-11-16 13:55:17;K1-efter;tid_til_soegbar_udlevering_4;44.1;s;21734;4 workers, løbende indeksering, 0 fejlet
+2026-11-16 13:56:48;S5;svartid_p95_1_shards;327.5;ms;50850;median 73.7 ms, 30 søgninger, hits: 6493 2029 7767 4735 48105 5286
+2026-11-16 13:56:48;S5;svartid_p95_3_shards;122;ms;50850;median 58 ms, 30 søgninger (første kørsel: median 49.8 / p95 75.4), samme hits som 1 shard

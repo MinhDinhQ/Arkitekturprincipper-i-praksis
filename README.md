@@ -38,3 +38,87 @@ dotnet run --project ConsoleSearch    # vælg 1, søg fx på: gas price
 | 6 | Kubernetes + Grafana | Design til overvågning | K1, B1 i drift |
 
 Kravene (K1–K3, B1) står i projektdefinitionen. Målinger noteres i `docs/Maalinger.md`.
+
+## Skaleret indeksering (S2 – X-skalering)
+
+```
+Intake ──► RabbitMQ-kø ──► IndexWorker × N ──► Postgres  ◄── søgning
+```
+
+| Projekt | Rolle |
+|---|---|
+| `Indexing` | Fælles bibliotek: besked, ordudtræk, databaselag (`IndexStore`), køforbindelse |
+| `Intake` | Finder mails i en udlevering og lægger én besked pr. mail i køen |
+| `IndexWorker` | Henter mails fra køen og indekserer dem. Start flere for at skalere. |
+
+```bash
+docker compose up -d                                     # Postgres (5433) + RabbitMQ (5673, overblik på :15673)
+dotnet run --project Intake -- Data/sag/medium           # læg en udlevering i køen
+dotnet run --project IndexWorker -- w1                   # start én worker ...
+dotnet run --project IndexWorker -- w2                   # ... og flere i nye terminaler
+
+# Søg i det nye indeks med den eksisterende søgning (vælg 2 = Postgres)
+POSTGRES_DATABASE="Host=localhost;Port=5433;Username=search;Password=search;Database=search" \
+  dotnet run --project ConsoleSearch
+
+./scripts/maaling/k2-efter-workers.sh 4                  # mål hastigheden med 4 workers
+```
+
+Hvorfor det kan skaleres: databasen tildeler ord- og dokument-id'er (før skete det i indexerens hukommelse),
+så indexeren er tilstandsløs og kan klones. Køen fordeler mailene, så hver mail behandles af én worker.
+
+## Statusliste og overvågning (S3 + observability)
+
+**Statuslisten** (tabellen `delivery` i Postgres) har én række pr. afleveret mail: *afleveret → indekseret* eller *fejlet*.
+En mail, der fejler 3 gange, markeres *fejlet* og flyttes til køen `index-files.fejlet`.
+
+```bash
+dotnet run --project Intake -- --udlevering "Udlevering 1" Data/sag/medium/allen-p   # navngiv udleveringen
+dotnet run --project Intake -- --status      # status pr. udlevering, K3-regnestykket og fejlede mails
+dotnet run --project Intake -- --genoptag    # send mails, der sidder fast i "afleveret", igen
+```
+
+**Overvågning** (startes med `docker compose up -d`):
+
+| | Adresse | Viser |
+|---|---|---|
+| Grafana | http://localhost:3000 | Dashboardet "Søgemaskine · Indeksering": status, mails/s pr. worker, kølængde, tid til søgbar (K1), fejlede mails, logs |
+| Prometheus | http://localhost:9090 | Metrikker fra workers (`/metrics` på port 9100+N) og RabbitMQ |
+| Loki | via Grafana | Logs fra workers (NLog) |
+| RabbitMQ | http://localhost:15673 | Køerne `index-files` og `index-files.fejlet` |
+
+Hver worker har `/metrics` (Prometheus) og `/health` på port 9100+N, fx http://localhost:9101/metrics for `w1`.
+
+| Metrik | Bruges til |
+|---|---|
+| `mails_indexed_total{worker}` | K2: mails pr. sekund pr. worker |
+| `mails_failed_total{worker,final}` | K3: genforsøg og endelige fejl |
+| `delivery_lag_seconds` (histogram) | K1: tid fra aflevering til søgbar |
+| `index_duration_seconds` (histogram) | Tid pr. mail |
+| `rabbitmq_queue_messages_ready{queue}` | Kølængde |
+
+Mål K1 efter: `./scripts/maaling/k1-efter.sh 4` (afleverer udlevering 1–4 til 4 workers og måler tid til søgbar).
+
+## Z-skalering – søgeindekset delt op pr. person
+
+```
+                          Katalog (postgres:5433): statusliste + shard_map (person → shard)
+                                ▲
+Intake ──► kø ──► IndexWorker × N ──► shard-1 (5441) │ shard-2 (5442) │ shard-3 (5443)
+                                                        ▲
+WebSearch / ConsoleSearch ── søger i alle shards parallelt og fletter resultaterne
+```
+
+- Personen findes i hver mail (`X-Origin`). Kataloget placerer en ny person i den shard med færrest personer.
+- En mail gemmes først i sin shard og derefter i statuslisten. Crasher workeren imellem, gentages beskeden og
+  mailen springes over i shard'en (idempotens i stedet for en fælles transaktion).
+- `ShardedSearchLogic` (ConsoleSearch) søger alle shards samtidig med den oprindelige `SearchLogic` og fletter.
+
+```bash
+SearchMode=shards dotnet run --project WebSearch       # websiden søger i shards (standard: sqlite = før)
+dotnet run --project ConsoleSearch                     # vælg 3 = shards
+dotnet run --project Intake -- --status                # viser også personer og mails pr. shard
+
+SHARD_COUNT=1 ./scripts/maaling/k1-efter.sh 4          # alt i én shard (til sammenligning)
+SHARD_COUNT=3 ./scripts/maaling/s5-soegning-shards.sh  # søgetid i den store sag
+```

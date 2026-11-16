@@ -5,11 +5,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// Før-systemet er en monolit: web-appen bruger søgelogikken og databasen direkte
-// (samme klasser som ConsoleSearch). Én forbindelse pr. bruger-session (circuit),
-// da DatabaseSqlite ikke er trådsikker.
-builder.Services.AddScoped<IDatabase, DatabaseSqlite>();
-builder.Services.AddScoped<SearchLogic>();
+// Søgningen vælges med SearchMode (appsettings.json eller miljøvariabel):
+//   "sqlite" - før: én SQLite-database (fuld genindeksering)
+//   "shards" - efter: søgeindekset er delt op i shards pr. person (Z-skalering), der søges parallelt
+// Én instans pr. bruger-session (circuit), da databaseklasserne ikke er trådsikre.
+var searchMode = builder.Configuration["SearchMode"] ?? "sqlite";
+builder.Services.AddScoped<ISearchLogic>(_ => searchMode == "shards"
+    ? new ShardedSearchLogic(Indexing.Settings.Shards)
+    : new SearchLogic(new DatabaseSqlite()));
 
 var app = builder.Build();
 

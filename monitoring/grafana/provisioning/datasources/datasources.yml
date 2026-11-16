@@ -1,0 +1,32 @@
+# Grafana får tre datakilder automatisk ved opstart:
+#  - Prometheus: metrikker (mails/s, kølængde, forsinkelse)
+#  - Postgres:   statuslisten (hvilke mails er afleveret/indekseret/fejlet)
+#  - Loki:       logs fra IndexWorkers
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+
+  - name: Statusliste (Postgres)
+    uid: postgres
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres:5432
+    user: search
+    jsonData:
+      database: search
+      sslmode: disable
+      postgresVersion: 1700
+    secureJsonData:
+      password: search
+
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://loki:3100

@@ -4,7 +4,7 @@ using Shared.Model;
 
 namespace ConsoleSearch
 {
-    public class SearchLogic
+    public class SearchLogic : ISearchLogic
     {
         IDatabase mDatabase;
 
@@ -12,6 +12,8 @@ namespace ConsoleSearch
         {
             mDatabase = database;
         }
+
+        public string Description => "én database";
 
         /* Perform search of documents containing words from query. The result will
          * contain details about amost maxAmount of documents.

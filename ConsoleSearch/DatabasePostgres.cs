@@ -14,11 +14,12 @@ public class DatabasePostgres : IDatabase
 
         private Dictionary<string, int> mWords = null;
 
-        public DatabasePostgres()
+        public DatabasePostgres() : this(Paths.POSTGRES_DATABASE) { }
+
+        // Bruges af ShardedSearchLogic: én forbindelse pr. shard
+        public DatabasePostgres(string connectionString)
         {
-
-
-            _connection = new NpgsqlConnection(Paths.POSTGRES_DATABASE);
+            _connection = new NpgsqlConnection(connectionString);
 
             _connection.Open();
 

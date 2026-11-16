@@ -7,8 +7,7 @@ namespace ConsoleSearch
 
         public void Run()
         {
-            IDatabase db = GetDatabase();
-            SearchLogic mSearchLogic = new SearchLogic(db);
+            ISearchLogic mSearchLogic = GetSearchLogic();
             Console.WriteLine("Console Search");
             
             while (true)
@@ -37,16 +36,18 @@ namespace ConsoleSearch
             }
         }
         
-        private IDatabase GetDatabase()
+        private ISearchLogic GetSearchLogic()
         {
-            Console.Write("Use SQLite (1) or Postgres (2) database?");
+            Console.Write("Use SQLite (1), Postgres (2) or shards (3) database?");
             string input = Console.ReadLine();
             if (input.Equals("1"))
-                return new DatabaseSqlite();
+                return new SearchLogic(new DatabaseSqlite());
             else if (input.Equals("2"))
-                return new DatabasePostgres();
+                return new SearchLogic(new DatabasePostgres());
+            else if (input.Equals("3"))
+                return new ShardedSearchLogic(Indexing.Settings.Shards);
             Console.WriteLine("Wrong input - try again...");
-            return GetDatabase();
+            return GetSearchLogic();
         }
 
         string ArrayAsString(string[] s) => s.Length == 0?"[]":$"[{String.Join(',', s)}]";

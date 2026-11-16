@@ -1,0 +1,24 @@
+# Prometheus henter metrikker hvert 5. sekund.
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  # IndexWorkers kører på værtsmaskinen (dotnet run). Navnet wN giver porten 9100+N.
+  # Workers, der ikke kører, vises bare som "down".
+  - job_name: indexworker
+    static_configs:
+      - targets:
+          - host.docker.internal:9101
+          - host.docker.internal:9102
+          - host.docker.internal:9103
+          - host.docker.internal:9104
+          - host.docker.internal:9105
+          - host.docker.internal:9106
+          - host.docker.internal:9107
+          - host.docker.internal:9108
+
+  # RabbitMQ: kølængder pr. kø (per-object giver én måling pr. kø)
+  - job_name: rabbitmq
+    metrics_path: /metrics/per-object
+    static_configs:
+      - targets: ["rabbitmq:15692"]

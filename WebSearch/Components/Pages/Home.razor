@@ -2,7 +2,7 @@
 @rendermode InteractiveServer
 @using ConsoleSearch
 @using WebSearch.Services
-@inject SearchLogic SearchLogic
+@inject ISearchLogic SearchLogic
 
 <PageTitle>E-discovery · Sag 117/2026</PageTitle>
 
@@ -24,7 +24,7 @@
             <div class="case-meta">Erhvervssag · Retsmøde 2. december 2026 · Ansvarlig: partner</div>
         </div>
         <div class="case-status">
-            <span class="dot"></span> Indeks: fuld genindeksering
+            <span class="dot"></span> Indeks: @SearchLogic.Description
         </div>
     </section>
 
