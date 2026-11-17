@@ -125,9 +125,17 @@ SHARD_COUNT=3 ./scripts/maaling/s5-soegning-shards.sh  # søgetid i den store sa
 
 ## Hele systemet i Docker
 
+### Første gang (ny maskine, eller efter `docker compose down -v`)
+
+Kræver: .NET 10 SDK, Docker Desktop (startet) og datasættet `seData copy` på skrivebordet.
+
 ```bash
-docker compose up -d --build      # kør fra repo-roden
+git pull
+./scripts/opsaetning.sh
 ```
+
+Scriptet kopierer udlevering 1–4 fra `seData copy/large` ind i `Data/sag`, starter Docker og indekserer alle
+50.850 mails med 4 workers (ca. 2–3 minutter). Derefter:
 
 | | Adresse |
 |---|---|
@@ -135,13 +143,18 @@ docker compose up -d --build      # kør fra repo-roden
 | Grafana | http://localhost:3000 |
 | RabbitMQ | http://localhost:15673 |
 
-Databaserne er tomme første gang – aflever en udlevering og start workers (de kører uden for Docker):
+Ligger datasættet et andet sted: `SEDATA_SRC="/sti/til/seData copy" ./scripts/opsaetning.sh`.
+Windows: kør scriptet i Git Bash.
+
+### Bagefter
 
 ```bash
-dotnet run --project Intake -- --udlevering "Udlevering 1" Data/sag/medium/allen-p Data/sag/medium/arnold-j
-dotnet run --project IndexWorker -- w1
+docker compose up -d       # start igen - data er der stadig
+docker compose down        # stop - BEHOLDER data
+docker compose down -v     # stop og SLET alle databaser og køer (kør opsaetning.sh igen bagefter)
 ```
 
+- Indekseringen sker **ikke** af sig selv ved `docker compose up` – Intake og IndexWorker kører uden for Docker.
+  Er websiden tom, så kør `./scripts/opsaetning.sh` (det springer allerede indekserede mails over).
 - Websiden læser selve mailene fra disk. Stierne i databasen er stier på værtsmaskinen, så `Data`-mappen monteres
-  under samme sti (`${PWD}/Data`). Kør derfor `docker compose` fra repo-roden, og aflevér mails fra `Data/`.
-- `docker compose down` stopper alt og **beholder** data. `docker compose down -v` **sletter** også databaser og køer.
+  under samme sti (`${PWD}/Data`). Kør derfor `docker compose` fra repo-roden.

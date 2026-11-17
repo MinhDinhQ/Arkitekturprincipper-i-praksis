@@ -48,3 +48,7 @@ tidspunkt;test;maaling;vaerdi;enhed;mails_i_sagen;note
 2026-11-16 13:55:17;K1-efter;tid_til_soegbar_udlevering_4;44.1;s;21734;4 workers, løbende indeksering, 0 fejlet
 2026-11-16 13:56:48;S5;svartid_p95_1_shards;327.5;ms;50850;median 73.7 ms, 30 søgninger, hits: 6493 2029 7767 4735 48105 5286
 2026-11-16 13:56:48;S5;svartid_p95_3_shards;122;ms;50850;median 58 ms, 30 søgninger (første kørsel: median 49.8 / p95 75.4), samme hits som 1 shard
+2026-11-17 11:00:46;K1-efter;tid_til_soegbar_udlevering_1;14.6;s;7932;4 workers, løbende indeksering, 0 fejlet
+2026-11-17 11:00:46;K1-efter;tid_til_soegbar_udlevering_2;22.6;s;11830;4 workers, løbende indeksering, 0 fejlet
+2026-11-17 11:00:46;K1-efter;tid_til_soegbar_udlevering_3;22.2;s;9354;4 workers, løbende indeksering, 0 fejlet
+2026-11-17 11:00:46;K1-efter;tid_til_soegbar_udlevering_4;49.5;s;21734;4 workers, løbende indeksering, 0 fejlet
