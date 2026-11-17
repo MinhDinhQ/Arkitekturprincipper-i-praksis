@@ -47,7 +47,7 @@
     {
         <div class="summary">
             <span><strong>@result.Hits.ToString("N0")</strong> dokumenter indeholder mindst ét søgeord</span>
-            <span class="muted">· viser de @result.DocumentHits.Count mest relevante · @result.TimeUsed.TotalMilliseconds.ToString("F0") ms</span>
+            <span class="muted">· viser de @result.DocumentHits.Count mest relevante · @(fromCache ? "fra cache" : result.TimeUsed.TotalMilliseconds.ToString("F0") + " ms")</span>
             @if (result.Ignored.Count > 0)
             {
                 <span class="muted">· ikke fundet i sagen: <em>@string.Join(", ", result.Ignored)</em></span>
@@ -120,6 +120,7 @@
     private int maxAmount = 25;
     private bool searching;
     private string? error;
+    private bool fromCache;
     private SearchResult? result;
     private List<Row> hits = new();
     private string[] terms = Array.Empty<string>();
@@ -137,6 +138,7 @@
         {
             // Samme søgelogik som ConsoleSearch
             result = await Task.Run(() => SearchLogic.Search(words, maxAmount));
+            fromCache = SearchLogic is CachedSearchLogic cached && cached.LastFromCache;
             terms = words;
             hits = result.DocumentHits
                 .Select(h => new Row(h, MailReader.Read(h.Document.mUrl), (double)h.NoOfHits / words.Length))

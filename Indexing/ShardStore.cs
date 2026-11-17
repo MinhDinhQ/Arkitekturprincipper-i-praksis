@@ -44,6 +44,12 @@ public class ShardStore : IDisposable
                 docId INTEGER NOT NULL REFERENCES document(id));
             CREATE INDEX IF NOT EXISTS occ_word_index ON occ(wordId);
             CREATE INDEX IF NOT EXISTS occ_doc_index ON occ(docId);
+
+            -- Generation: skifter, når shard'en nulstilles, så søgningens ordbogs-cache ved,
+            -- at gamle ord-id'er ikke længere gælder
+            CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+            INSERT INTO meta(key, value) VALUES ('generation', gen_random_uuid()::text)
+            ON CONFLICT (key) DO NOTHING;
             """);
         tx.Commit();
     }
@@ -131,7 +137,10 @@ public class ShardStore : IDisposable
     public void Reset()
     {
         using var conn = _db.OpenConnection();
-        using var cmd = new NpgsqlCommand("TRUNCATE occ, document, word RESTART IDENTITY", conn);
+        using var cmd = new NpgsqlCommand("""
+            TRUNCATE occ, document, word RESTART IDENTITY;
+            UPDATE meta SET value = gen_random_uuid()::text WHERE key = 'generation';
+            """, conn);
         cmd.ExecuteNonQuery();
     }
 

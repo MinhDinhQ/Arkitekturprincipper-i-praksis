@@ -25,7 +25,7 @@ namespace ConsoleSearch
         public ShardedSearchLogic(IReadOnlyList<Shard> shards)
         {
             _shards = shards
-                .Select(s => (s.Name, new SearchLogic(new DatabasePostgres(s.ConnectionString))))
+                .Select(s => (s.Name, new SearchLogic(new DatabasePostgres(s.ConnectionString, WordCache.For(s.Name)))))
                 .ToList();
         }
 

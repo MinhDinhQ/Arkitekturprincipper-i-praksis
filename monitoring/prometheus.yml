@@ -22,3 +22,10 @@ scrape_configs:
     metrics_path: /metrics/per-object
     static_configs:
       - targets: ["rabbitmq:15692"]
+
+  # Websiden: søgetid (B1) og cache - containeren "websearch" i docker-compose.
+  # (Kører I websiden med dotnet run i stedet, så skift målet til host.docker.internal:5200.
+  #  Begge på én gang ville tælle hver søgning dobbelt, da port 5200 peger på samme container.)
+  - job_name: websearch
+    static_configs:
+      - targets: ["websearch:8080"]

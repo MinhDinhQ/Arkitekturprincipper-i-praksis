@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 
 namespace ConsoleSearch;
@@ -14,11 +15,15 @@ public class DatabasePostgres : IDatabase
 
         private Dictionary<string, int> mWords = null;
 
+        // Fælles ordbogs-cache (efter). Er den null, bruges den oprindelige løsning (før).
+        private readonly WordCache _wordCache;
+
         public DatabasePostgres() : this(Paths.POSTGRES_DATABASE) { }
 
-        // Bruges af ShardedSearchLogic: én forbindelse pr. shard
-        public DatabasePostgres(string connectionString)
+        // Bruges af ShardedSearchLogic: én forbindelse pr. shard og en fælles ordbogs-cache
+        public DatabasePostgres(string connectionString, WordCache wordCache = null)
         {
+            _wordCache = wordCache;
             _connection = new NpgsqlConnection(connectionString);
 
             _connection.Open();
@@ -174,6 +179,9 @@ public class DatabasePostgres : IDatabase
 
         public List<int> GetWordIds(string[] query, out List<string> outIgnored)
         {
+            if (_wordCache != null)
+                return _wordCache.GetWordIds(query, out outIgnored, LookupWords, CurrentGeneration);
+
             if (mWords == null)
                 mWords = GetAllWords();
             var res = new List<int>();
@@ -188,5 +196,31 @@ public class DatabasePostgres : IDatabase
             }
             outIgnored = ignored;
             return res;
+        }
+
+        // Slår kun de efterspurgte ord op (i stedet for at hente hele ordbogen)
+        private Dictionary<string, int> LookupWords(IReadOnlyList<string> words)
+        {
+            var result = new Dictionary<string, int>();
+            using var cmd = new NpgsqlCommand("SELECT id, name FROM word WHERE name = ANY(@names)", _connection);
+            cmd.Parameters.AddWithValue("names", words.ToArray());
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+                result[reader.GetString(1)] = reader.GetInt32(0);
+            return result;
+        }
+
+        // Shard'ens generation - skifter, når den nulstilles (se ShardStore.Reset)
+        private string CurrentGeneration()
+        {
+            try
+            {
+                using var cmd = new NpgsqlCommand("SELECT value FROM meta WHERE key = 'generation'", _connection);
+                return cmd.ExecuteScalar() as string;
+            }
+            catch (PostgresException)
+            {
+                return null;   // meta-tabellen er ikke oprettet endnu (ældre shard)
+            }
         }
 }

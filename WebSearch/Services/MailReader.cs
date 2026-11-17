@@ -75,7 +75,7 @@ public static class MailReader
     public static string Highlight(string text, IEnumerable<string> terms)
     {
         var encoded = WebUtility.HtmlEncode(text);
-        var pattern = TermPattern(terms.Select(WebUtility.HtmlEncode));
+        var pattern = TermPattern(terms.Select(t => WebUtility.HtmlEncode(t) ?? ""));
         return pattern == null ? encoded : Regex.Replace(encoded, pattern, "<mark>$0</mark>", RegexOptions.IgnoreCase);
     }
 

@@ -1,4 +1,6 @@
 using ConsoleSearch;
+using OpenTelemetry.Metrics;
+using WebSearch.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,9 +12,25 @@ builder.Services.AddRazorComponents()
 //   "shards" - efter: søgeindekset er delt op i shards pr. person (Z-skalering), der søges parallelt
 // Én instans pr. bruger-session (circuit), da databaseklasserne ikke er trådsikre.
 var searchMode = builder.Configuration["SearchMode"] ?? "sqlite";
-builder.Services.AddScoped<ISearchLogic>(_ => searchMode == "shards"
-    ? new ShardedSearchLogic(Indexing.Settings.Shards)
-    : new SearchLogic(new DatabaseSqlite()));
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<SearchMetrics>();
+builder.Services.AddScoped<ISearchLogic>(sp =>
+{
+    if (searchMode != "shards")
+        return new SearchLogic(new DatabaseSqlite());   // før: ingen cache
+
+    // efter: shards (Z) + fælles ordbogs-cache (inde i søgningen) + resultat-cache (decorator)
+    return new CachedSearchLogic(new ShardedSearchLogic(Indexing.Settings.Shards),
+        sp.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>(),
+        sp.GetRequiredService<SearchMetrics>());
+});
+
+// Metrikker til Prometheus på /metrics (søgetid = B1, cache-hit-rate)
+builder.Services.AddOpenTelemetry().WithMetrics(metrics => metrics
+    .AddMeter(SearchMetrics.MeterName)
+    .AddView("search_duration", new ExplicitBucketHistogramConfiguration
+        { Boundaries = [0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5] })
+    .AddPrometheusExporter());
 
 var app = builder.Build();
 
@@ -47,6 +65,7 @@ if (!app.Environment.IsDevelopment())
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseAntiforgery();
 
+app.MapPrometheusScrapingEndpoint();
 app.MapStaticAssets();
 app.MapRazorComponents<WebSearch.Components.App>()
     .AddInteractiveServerRenderMode();

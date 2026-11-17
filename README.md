@@ -158,3 +158,12 @@ docker compose down -v     # stop og SLET alle databaser og køer (kør opsaetni
   Er websiden tom, så kør `./scripts/opsaetning.sh` (det springer allerede indekserede mails over).
 - Websiden læser selve mailene fra disk. Stierne i databasen er stier på værtsmaskinen, så `Data`-mappen monteres
   under samme sti (`${PWD}/Data`). Kør derfor `docker compose` fra repo-roden.
+
+## Caching
+
+To caches i søgningen – se [docs/Caching.md](docs/Caching.md):
+- **Ordbogs-cache** (fælles for alle brugere): kendte ord huskes for evigt, "findes ikke" kun i 30 s → nye ord fra
+  nye udleveringer kan findes uden at genindlæse siden (S8).
+- **Resultat-cache** (decorator om søgningen): samme søgning inden for 30 s besvares fra cachen.
+
+Grafana viser søgetiden (B1) og hvor stor en andel af søgningerne, der kom fra cachen.
