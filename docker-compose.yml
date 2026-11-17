@@ -1,6 +1,7 @@
 # Infrastruktur til den skalerede indeksering + overvågning.
 #   docker compose up -d
 #
+#   Websiden (advokater):    http://localhost:5200     (søger i shards)
 #   Grafana (dashboard):     http://localhost:3000     (åbner uden login lokalt)
 #   Prometheus (metrikker):  http://localhost:9090
 #   RabbitMQ (køer):         http://localhost:15673    (search / search)
@@ -87,6 +88,27 @@ services:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 5s
       retries: 20
+
+  # ---------------- Websiden til advokaterne ----------------
+  websearch:
+    build:
+      context: .
+      dockerfile: WebSearch/Dockerfile
+    environment:
+      SearchMode: shards
+      # Inde i Docker hedder databaserne shard-1/2/3 (ikke localhost)
+      SHARDS: "Host=shard-1;Port=5432;Username=search;Password=search;Database=search|Host=shard-2;Port=5432;Username=search;Password=search;Database=search|Host=shard-3;Port=5432;Username=search;Password=search;Database=search"
+    ports:
+      - "5200:8080"
+    volumes:
+      # Websiden læser selve mailene for at vise emne og tekst. Stierne i databasen er stier på
+      # værtsmaskinen, så Data-mappen monteres under SAMME sti (kør docker compose fra repo-roden).
+      - "${PWD}/Data:${PWD}/Data:ro"
+    depends_on:
+      shard-1: { condition: service_healthy }
+      shard-2: { condition: service_healthy }
+      shard-3: { condition: service_healthy }
+    restart: unless-stopped
 
   # ---------------- Overvågning ----------------
 

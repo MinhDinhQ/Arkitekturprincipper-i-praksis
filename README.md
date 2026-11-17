@@ -122,3 +122,26 @@ dotnet run --project Intake -- --status                # viser også personer og
 SHARD_COUNT=1 ./scripts/maaling/k1-efter.sh 4          # alt i én shard (til sammenligning)
 SHARD_COUNT=3 ./scripts/maaling/s5-soegning-shards.sh  # søgetid i den store sag
 ```
+
+## Hele systemet i Docker
+
+```bash
+docker compose up -d --build      # kør fra repo-roden
+```
+
+| | Adresse |
+|---|---|
+| Websiden (advokater, søger i shards) | http://localhost:5200 |
+| Grafana | http://localhost:3000 |
+| RabbitMQ | http://localhost:15673 |
+
+Databaserne er tomme første gang – aflever en udlevering og start workers (de kører uden for Docker):
+
+```bash
+dotnet run --project Intake -- --udlevering "Udlevering 1" Data/sag/medium/allen-p Data/sag/medium/arnold-j
+dotnet run --project IndexWorker -- w1
+```
+
+- Websiden læser selve mailene fra disk. Stierne i databasen er stier på værtsmaskinen, så `Data`-mappen monteres
+  under samme sti (`${PWD}/Data`). Kør derfor `docker compose` fra repo-roden, og aflevér mails fra `Data/`.
+- `docker compose down` stopper alt og **beholder** data. `docker compose down -v` **sletter** også databaser og køer.

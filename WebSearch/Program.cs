@@ -16,6 +16,30 @@ builder.Services.AddScoped<ISearchLogic>(_ => searchMode == "shards"
 
 var app = builder.Build();
 
+// I shards-tilstand: sørg for at tabellerne findes, så søgningen virker, selv før noget er indekseret.
+// Databaserne starter måske samtidig med websiden (docker compose), så der prøves igen et par gange.
+if (searchMode == "shards")
+{
+    foreach (var shard in Indexing.Settings.Shards)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                using var store = new Indexing.ShardStore(shard);
+                store.EnsureSchema();
+                break;
+            }
+            catch (Exception e) when (attempt < 15)
+            {
+                app.Logger.LogWarning("{Shard} svarer ikke endnu ({Error}) - prøver igen", shard.Name, e.Message);
+                Thread.Sleep(2000);
+            }
+        }
+    }
+    app.Logger.LogInformation("Søger i {Count} shards", Indexing.Settings.Shards.Count);
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
