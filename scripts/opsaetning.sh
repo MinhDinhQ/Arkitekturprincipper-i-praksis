@@ -49,7 +49,7 @@ $INTAKE --udlevering "Udlevering 4" "$S/bailey-s" "$S/baughman-d" "$S/benson-r" 
 
 echo "Venter på, at alle mails er indekseret ..."
 for _ in $(seq 1 900); do
-  $INTAKE --status | grep -q "✓" && break
+  st=$($INTAKE --status 2>/dev/null || true); [[ "$st" == *"✓"* ]] && break
   sleep 2
 done
 sleep 6   # lad Prometheus hente de sidste metrikker

@@ -1,0 +1,35 @@
+# AI (Claude): gennemgå og forklar hver linje før brug (jf. ejerskab i M7.03/M8.02).
+#
+# Fælles konfiguration for søgemaskinen.
+#  - ConfigMap: almindelige indstillinger
+#  - Secret:    adgangskoder og forbindelsesstrenge (følsomme værdier hører ikke hjemme i et ConfigMap)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: soegemaskine
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: soegemaskine-config
+  namespace: soegemaskine
+data:
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: "5672"
+  RABBITMQ_USER: search
+  REDIS: redis:6379
+  SearchMode: shards
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: soegemaskine-secrets
+  namespace: soegemaskine
+type: Opaque
+stringData:
+  POSTGRES_PASSWORD: search
+  RABBITMQ_PASSWORD: search
+  # Katalog: statusliste + shard-kort
+  CATALOG: "Host=katalog;Port=5432;Username=search;Password=search;Database=search"
+  # Søgeindekset (Z-skalering): pods i StatefulSet'et "shard" har faste navne shard-0, shard-1, shard-2
+  SHARDS: "Host=shard-0.shard;Port=5432;Username=search;Password=search;Database=search|Host=shard-1.shard;Port=5432;Username=search;Password=search;Database=search|Host=shard-2.shard;Port=5432;Username=search;Password=search;Database=search"

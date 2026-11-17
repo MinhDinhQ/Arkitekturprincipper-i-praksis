@@ -8,7 +8,7 @@ using Shared.Model;
 using Npgsql;
 
 
-public class DatabasePostgres : IDatabase
+public class DatabasePostgres : IDatabase, System.IDisposable
 {
     //private SqliteConnection _connection;
     private NpgsqlConnection _connection;
@@ -223,4 +223,7 @@ public class DatabasePostgres : IDatabase
                 return null;   // meta-tabellen er ikke oprettet endnu (ældre shard)
             }
         }
+
+        // Luk forbindelsen, når søgningen ikke bruges mere (ellers løber databasen tør for forbindelser)
+        public void Dispose() => _connection.Dispose();
 }

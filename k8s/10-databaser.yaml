@@ -1,0 +1,103 @@
+# AI (Claude): gennemgå og forklar hver linje før brug.
+#
+# Databaser:
+#  - katalog: én Postgres med statuslisten og shard-kortet
+#  - shard:   StatefulSet med 3 replicas = 3 SELVSTÆNDIGE Postgres-databaser (Z-skalering).
+#             Hver pod har et fast navn (shard-0, shard-1, shard-2) og sin egen disk (PVC).
+#             Det er ikke kopier af hinanden - hver indeholder kun nogle af personernes mails.
+apiVersion: v1
+kind: Service
+metadata:
+  name: katalog
+  namespace: soegemaskine
+spec:
+  selector: { app: katalog }
+  ports: [{ name: postgres, port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: katalog
+  namespace: soegemaskine
+spec:
+  serviceName: katalog
+  replicas: 1
+  selector:
+    matchLabels: { app: katalog }
+  template:
+    metadata:
+      labels: { app: katalog }
+    spec:
+      enableServiceLinks: false   # ingen automatiske RABBITMQ_PORT=tcp://... o.l. fra Kubernetes
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          env:
+            - { name: POSTGRES_USER, value: search }
+            - { name: POSTGRES_DB, value: search }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: soegemaskine-secrets, key: POSTGRES_PASSWORD } }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+          ports: [{ containerPort: 5432 }]
+          readinessProbe:
+            exec: { command: ["pg_isready", "-U", "search"] }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 1Gi } }
+---
+# Headless service: giver hver shard-pod sit eget DNS-navn (shard-0.shard, shard-1.shard, ...)
+apiVersion: v1
+kind: Service
+metadata:
+  name: shard
+  namespace: soegemaskine
+spec:
+  clusterIP: None
+  selector: { app: shard }
+  ports: [{ name: postgres, port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: shard
+  namespace: soegemaskine
+spec:
+  serviceName: shard
+  replicas: 3
+  podManagementPolicy: Parallel      # start alle tre samtidig (de er uafhængige)
+  selector:
+    matchLabels: { app: shard }
+  template:
+    metadata:
+      labels: { app: shard }
+    spec:
+      enableServiceLinks: false   # ingen automatiske RABBITMQ_PORT=tcp://... o.l. fra Kubernetes
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          env:
+            - { name: POSTGRES_USER, value: search }
+            - { name: POSTGRES_DB, value: search }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: soegemaskine-secrets, key: POSTGRES_PASSWORD } }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+          ports: [{ containerPort: 5432 }]
+          readinessProbe:
+            exec: { command: ["pg_isready", "-U", "search"] }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 200m, memory: 256Mi }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 2Gi } }

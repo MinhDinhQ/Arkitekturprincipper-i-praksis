@@ -167,3 +167,13 @@ To caches i søgningen – se [docs/Caching.md](docs/Caching.md):
 - **Resultat-cache** (decorator om søgningen): samme søgning inden for 30 s besvares fra cachen.
 
 Grafana viser søgetiden (B1) og hvor stor en andel af søgningerne, der kom fra cachen.
+
+## Kubernetes
+
+Hele systemet kan køre i minikube: katalog + 3 shards (StatefulSets), RabbitMQ, Redis, IndexWorker × 4,
+WebSearch × 3 (sticky sessions, fælles Redis-cache) og overvågning via Helm. Se [k8s/README.md](k8s/README.md).
+
+```bash
+docker compose down && minikube start --cpus 6 --memory 6g
+./k8s/deploy.sh && ./k8s/aflever.sh
+```

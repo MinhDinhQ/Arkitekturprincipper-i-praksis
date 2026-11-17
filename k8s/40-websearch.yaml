@@ -1,0 +1,52 @@
+# AI (Claude): gennemgå og forklar hver linje før brug.
+#
+# Websiden til advokaterne: 3 replicas (X-skalering af søgningen).
+#  - sessionAffinity: ClientIP = "sticky sessions". Blazor Server holder en åben forbindelse og
+#    tilstand pr. bruger, så den samme bruger skal altid ramme den samme pod.
+#  - Resultat-cachen ligger i Redis, så alle 3 pods deler den (ellers havde hver sin cache).
+#  - Ordbogs-cachen ligger i hver pod - et ords id er det samme overalt, så den kan ikke blive uenig.
+apiVersion: v1
+kind: Service
+metadata:
+  name: websearch
+  namespace: soegemaskine
+  labels: { app: websearch }
+spec:
+  type: NodePort
+  selector: { app: websearch }
+  sessionAffinity: ClientIP
+  ports: [{ name: http, port: 8080, targetPort: http }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: websearch
+  namespace: soegemaskine
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: websearch }
+  template:
+    metadata:
+      labels: { app: websearch }
+    spec:
+      enableServiceLinks: false   # ingen automatiske RABBITMQ_PORT=tcp://... o.l. fra Kubernetes
+      containers:
+        - name: websearch
+          image: search-web:1.0
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef: { name: soegemaskine-config }
+            - secretRef: { name: soegemaskine-secrets }
+          ports: [{ name: http, containerPort: 8080 }]
+          readinessProbe:
+            httpGet: { path: /health, port: http }   # ikke "/" - den renderer hele siden
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 192Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          volumeMounts:
+            - { name: mails, mountPath: /data/sag, readOnly: true }
+      volumes:
+        - name: mails
+          hostPath: { path: /data/sag, type: Directory }

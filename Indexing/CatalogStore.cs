@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using Npgsql;
 
 namespace Indexing;
@@ -30,7 +29,6 @@ public class CatalogStore : IDisposable
     public const string Failed = "fejlet";
 
     private readonly NpgsqlDataSource _db;
-    private readonly ConcurrentDictionary<string, string> _shardCache = new();
 
     public CatalogStore(string connectionString)
     {
@@ -67,12 +65,24 @@ public class CatalogStore : IDisposable
 
     /// <summary>
     /// Finder personens shard - eller placerer en ny person i den shard med færrest personer.
-    /// Placeringen ændres aldrig af sig selv, så den kan caches i hukommelsen.
+    ///
+    /// Slås op i kataloget ved HVER mail (et hurtigt opslag på primærnøglen) i stedet for at blive
+    /// husket i workeren. En husket placering kan blive forældet - fx hvis kataloget nulstilles
+    /// eller en person flyttes - og så skriver workers den samme person til forskellige shards
+    /// (det skete i vores Kubernetes-test: 9 mails endte i to shards).
     /// </summary>
-    public string ShardFor(string person, IReadOnlyList<Shard> shards) =>
-        _shardCache.GetOrAdd(person, p => LookupOrAssign(p, shards));
+    public string ShardFor(string person, IReadOnlyList<Shard> shards)
+    {
+        using (var conn = _db.OpenConnection())
+        using (var find = new NpgsqlCommand("SELECT shard FROM shard_map WHERE person = @p", conn))
+        {
+            find.Parameters.AddWithValue("p", person);
+            if (find.ExecuteScalar() is string existing) return existing;
+        }
+        return Assign(person, shards);
+    }
 
-    private string LookupOrAssign(string person, IReadOnlyList<Shard> shards)
+    private string Assign(string person, IReadOnlyList<Shard> shards)
     {
         using var conn = _db.OpenConnection();
         using var tx = conn.BeginTransaction();
@@ -167,12 +177,15 @@ public class CatalogStore : IDisposable
                 SET attempts = delivery.attempts + 1,
                     error = @error,
                     status = CASE WHEN delivery.attempts + 1 >= @max THEN 'fejlet' ELSE delivery.status END
+                -- En mail, der allerede er indekseret, må aldrig blive markeret som fejlet
+                WHERE delivery.status <> 'indekseret'
             RETURNING status
             """, conn);
         cmd.Parameters.AddWithValue("path", path);
         cmd.Parameters.AddWithValue("error", error.Length > 500 ? error[..500] : error);
         cmd.Parameters.AddWithValue("max", maxAttempts);
-        return (string)cmd.ExecuteScalar()! == Failed;
+        // Ingen række tilbage = mailen var allerede indekseret -> ikke en fejl
+        return cmd.ExecuteScalar() as string == Failed;
     }
 
     public List<string> PendingPaths() =>
@@ -213,7 +226,6 @@ public class CatalogStore : IDisposable
         using var conn = _db.OpenConnection();
         using var cmd = new NpgsqlCommand("TRUNCATE delivery, shard_map", conn);
         cmd.ExecuteNonQuery();
-        _shardCache.Clear();
     }
 
     private List<T> Query<T>(string sql, Func<NpgsqlDataReader, T> map)

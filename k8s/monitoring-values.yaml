@@ -1,0 +1,46 @@
+# AI (Claude): Helm-værdier til kube-prometheus-stack (Prometheus + Grafana) - jf. M9.02.
+#   helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
+#     -n monitoring --create-namespace -f k8s/monitoring-values.yaml
+
+alertmanager:
+  enabled: false                       # bruges ikke - sparer hukommelse i minikube
+
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 5s
+    retention: 2d
+    # Find ALLE ServiceMonitors (også dem i namespace soegemaskine), ikke kun dem med Helm-releasens label
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 100m, memory: 400Mi }
+
+grafana:
+  adminPassword: admin
+  service:
+    type: NodePort
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard         # ConfigMaps med dette label indlæses som dashboards
+      searchNamespace: ALL
+    datasources:
+      uid: prometheus                  # samme uid som i docker-compose, så dashboardet virker uændret
+  additionalDataSources:
+    - name: Loki
+      uid: loki
+      type: loki
+      access: proxy
+      url: http://loki.monitoring:3100
+    - name: Statusliste (Postgres)
+      uid: postgres
+      type: grafana-postgresql-datasource
+      access: proxy
+      url: katalog.soegemaskine:5432
+      user: search
+      jsonData:
+        database: search
+        sslmode: disable
+        postgresVersion: 1700
+      secureJsonData:
+        password: search

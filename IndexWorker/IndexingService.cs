@@ -68,11 +68,22 @@ public class IndexingService(CatalogStore catalog, ShardSet shards, WorkerMetric
             var lag = catalog.MarkIndexed(path, mail.Person, shardName);
             var result = new IndexResult(isNew, lag, shardName);
 
-            // Bekræft først NU, hvor mailen er gemt både i shard'en og i statuslisten
-            await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
-
             metrics.Indexed(result, watch.Elapsed);
             if (result.IsNew) Interlocked.Increment(ref _indexed); else Interlocked.Increment(ref _skipped);
+
+            // Bekræft først NU, hvor mailen er gemt både i shard'en og i statuslisten.
+            // Fejler bekræftelsen (fx fordi workeren lukkes ned), er mailen stadig indekseret korrekt:
+            // RabbitMQ sender den bare til en anden worker, som springer den over. Ikke en fejl.
+            try { await channel.BasicAckAsync(ea.DeliveryTag, multiple: false); }
+            catch (Exception ackError)
+            {
+                log.LogInformation("Kunne ikke bekræfte {Path} ({Error}) - den sendes igen og springes over", path, ackError.Message);
+            }
+        }
+        catch (Exception e) when (!channel.IsOpen)
+        {
+            // Workeren er ved at lukke ned: mailen er ikke bekræftet og sendes til en anden worker
+            log.LogInformation("Worker lukker ned - {Path} overtages af en anden worker ({Error})", path, e.Message);
         }
         catch (Exception e)
         {

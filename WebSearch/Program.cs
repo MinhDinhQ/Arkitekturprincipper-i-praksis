@@ -12,7 +12,15 @@ builder.Services.AddRazorComponents()
 //   "shards" - efter: søgeindekset er delt op i shards pr. person (Z-skalering), der søges parallelt
 // Én instans pr. bruger-session (circuit), da databaseklasserne ikke er trådsikre.
 var searchMode = builder.Configuration["SearchMode"] ?? "sqlite";
-builder.Services.AddMemoryCache();
+// Resultat-cachen: Redis, hvis REDIS er sat (Kubernetes - fælles for alle web-pods),
+// ellers i hukommelsen (docker-compose - én instans).
+var redis = builder.Configuration["REDIS"];
+if (!string.IsNullOrEmpty(redis))
+    builder.Services.AddStackExchangeRedisCache(o => { o.Configuration = redis; o.InstanceName = "soegemaskine:"; });
+else
+    builder.Services.AddDistributedMemoryCache();
+var cacheKind = string.IsNullOrEmpty(redis) ? "hukommelse" : "Redis";
+
 builder.Services.AddSingleton<SearchMetrics>();
 builder.Services.AddScoped<ISearchLogic>(sp =>
 {
@@ -21,8 +29,9 @@ builder.Services.AddScoped<ISearchLogic>(sp =>
 
     // efter: shards (Z) + fælles ordbogs-cache (inde i søgningen) + resultat-cache (decorator)
     return new CachedSearchLogic(new ShardedSearchLogic(Indexing.Settings.Shards),
-        sp.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>(),
-        sp.GetRequiredService<SearchMetrics>());
+        sp.GetRequiredService<Microsoft.Extensions.Caching.Distributed.IDistributedCache>(),
+        sp.GetRequiredService<SearchMetrics>(), cacheKind,
+        sp.GetRequiredService<ILogger<CachedSearchLogic>>());
 });
 
 // Metrikker til Prometheus på /metrics (søgetid = B1, cache-hit-rate)
@@ -66,6 +75,7 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseAntiforgery();
 
 app.MapPrometheusScrapingEndpoint();
+app.MapGet("/health", () => Results.Ok("ok"));   // let sundhedstjek til Kubernetes
 app.MapStaticAssets();
 app.MapRazorComponents<WebSearch.Components.App>()
     .AddInteractiveServerRenderMode();

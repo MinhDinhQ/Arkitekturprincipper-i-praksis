@@ -1,0 +1,101 @@
+# AI (Claude): gennemgå og forklar hver linje før brug.
+#
+# RabbitMQ (køen der fordeler mails til workers) og Redis (fælles resultat-cache for web-pods).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rabbitmq-plugins
+  namespace: soegemaskine
+data:
+  # Prometheus-plugin: kølængder kan ses i Grafana
+  enabled_plugins: "[rabbitmq_management,rabbitmq_prometheus]."
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq
+  namespace: soegemaskine
+  labels: { app: rabbitmq }
+spec:
+  selector: { app: rabbitmq }
+  ports:
+    - { name: amqp, port: 5672 }
+    - { name: management, port: 15672 }
+    - { name: metrics, port: 15692 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rabbitmq
+  namespace: soegemaskine
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: rabbitmq }
+  template:
+    metadata:
+      labels: { app: rabbitmq }
+    spec:
+      enableServiceLinks: false   # ingen automatiske RABBITMQ_PORT=tcp://... o.l. fra Kubernetes
+      containers:
+        - name: rabbitmq
+          image: rabbitmq:4-management-alpine
+          env:
+            - { name: RABBITMQ_DEFAULT_USER, value: search }
+            - name: RABBITMQ_DEFAULT_PASS
+              valueFrom: { secretKeyRef: { name: soegemaskine-secrets, key: RABBITMQ_PASSWORD } }
+          ports:
+            - containerPort: 5672
+            - containerPort: 15672
+            - containerPort: 15692
+          readinessProbe:
+            exec: { command: ["rabbitmq-diagnostics", "-q", "ping"] }
+            periodSeconds: 10
+            timeoutSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+          volumeMounts:
+            - name: plugins
+              mountPath: /etc/rabbitmq/enabled_plugins
+              subPath: enabled_plugins
+            - { name: data, mountPath: /var/lib/rabbitmq }
+      volumes:
+        - name: plugins
+          configMap: { name: rabbitmq-plugins }
+        - name: data
+          emptyDir: {}               # køen overlever ikke en genstart af pod'en (se k8s/README.md)
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: soegemaskine
+spec:
+  selector: { app: redis }
+  ports: [{ name: redis, port: 6379 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: soegemaskine
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: redis }
+  template:
+    metadata:
+      labels: { app: redis }
+    spec:
+      enableServiceLinks: false   # ingen automatiske RABBITMQ_PORT=tcp://... o.l. fra Kubernetes
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          # Kun en cache: ingen lagring på disk, og de mindst brugte nøgler smides ud, når hukommelsen er fuld
+          args: ["--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+          ports: [{ containerPort: 6379 }]
+          readinessProbe:
+            exec: { command: ["redis-cli", "ping"] }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }

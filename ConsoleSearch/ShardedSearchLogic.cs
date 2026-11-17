@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,25 +19,36 @@ namespace ConsoleSearch
     /// - DocumentHits: de samlet set bedste maxAmount (hver shard leverer sine bedste maxAmount)
     /// - Ignored: et ord er kun ukendt, hvis ingen shard kender det
     /// </summary>
-    public class ShardedSearchLogic : ISearchLogic
+    public class ShardedSearchLogic : ISearchLogic, IDisposable
     {
-        private readonly List<(string Name, SearchLogic Logic)> _shards;
+        private readonly IReadOnlyList<Shard> _definitions;
+        private List<(string Name, SearchLogic Logic)>? _shards;
 
         public ShardedSearchLogic(IReadOnlyList<Shard> shards)
         {
-            _shards = shards
-                .Select(s => (s.Name, new SearchLogic(new DatabasePostgres(s.ConnectionString, WordCache.For(s.Name)))))
-                .ToList();
+            _definitions = shards;
         }
 
-        public string Description => $"{_shards.Count} shards";
+        public string Description => $"{_definitions.Count} shards";
+
+        // Forbindelserne til shards åbnes først, når der faktisk søges - ikke bare fordi en side vises
+        private List<(string Name, SearchLogic Logic)> Shards => _shards ??= _definitions
+            .Select(s => (s.Name, new SearchLogic(new DatabasePostgres(s.ConnectionString, WordCache.For(s.Name)))))
+            .ToList();
+
+        public void Dispose()
+        {
+            if (_shards is null) return;
+            foreach (var (_, logic) in _shards) logic.Dispose();
+            _shards = null;
+        }
 
         public SearchResult Search(string[] query, int maxAmount)
         {
             var start = DateTime.Now;
 
             // Scatter: alle shards søges samtidig
-            var results = Task.WhenAll(_shards.Select(s => Task.Run(() => s.Logic.Search(query, maxAmount))))
+            var results = Task.WhenAll(Shards.Select(s => Task.Run(() => s.Logic.Search(query, maxAmount))))
                 .GetAwaiter().GetResult();
 
             // Gather: flet til én resultatliste

@@ -48,7 +48,7 @@ for i in "${!NAMES[@]}"; do
   $INTAKE --udlevering "${NAMES[$i]}" "${DIRS[@]}"
   # Vent til statuslisten siger, at alt er færdigt (indekseret eller fejlet)
   for t in $(seq 1 900); do
-    $INTAKE --status | grep -q "✓" && break
+    st=$($INTAKE --status 2>/dev/null || true); [[ "$st" == *"✓"* ]] && break
     sleep 1
   done
 done

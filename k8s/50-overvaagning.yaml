@@ -1,0 +1,37 @@
+# AI (Claude): gennemgå og forklar hver linje før brug.
+#
+# ServiceMonitors: fortæller Prometheus (kube-prometheus-stack), hvor den skal hente metrikker.
+# Kræver at kube-prometheus-stack er installeret (k8s/deploy.sh gør det først).
+# Job-navnet i Prometheus bliver service-navnet (fx job="indexworker"), som dashboardet forventer.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: indexworker
+  namespace: soegemaskine
+spec:
+  selector:
+    matchLabels: { app: indexworker }
+  endpoints:
+    - { port: metrics, path: /metrics, interval: 5s }
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: websearch
+  namespace: soegemaskine
+spec:
+  selector:
+    matchLabels: { app: websearch }
+  endpoints:
+    - { port: http, path: /metrics, interval: 5s }
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: rabbitmq
+  namespace: soegemaskine
+spec:
+  selector:
+    matchLabels: { app: rabbitmq }
+  endpoints:
+    - { port: metrics, path: /metrics/per-object, interval: 5s }

@@ -68,6 +68,7 @@ if (nameIndex >= 0)
 
 var files = folders
     .SelectMany(dir => Directory.EnumerateFiles(dir, "*.txt", SearchOption.AllDirectories))
+    .Where(f => !Path.GetFileName(f).StartsWith("._"))   // macOS-metadata (fx fra tar), ikke mails
     .Select(Path.GetFullPath)
     .ToList();
 

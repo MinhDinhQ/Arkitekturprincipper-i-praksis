@@ -1,0 +1,92 @@
+# AI (Claude): gennemgå og forklar hver linje før brug.
+#
+# Indeksering:
+#  - indexworker: Deployment med 4 replicas (X-skalering). Skalér med:
+#        kubectl scale deployment indexworker -n soegemaskine --replicas=8
+#  - intake:      værktøjs-pod, der afleverer udleveringer og viser status:
+#        kubectl exec -n soegemaskine deploy/intake -- dotnet Intake.dll --status
+#
+# Mailfilerne ligger på minikube-noden i /data/sag (kopieres ind af k8s/deploy.sh) og monteres
+# read-only i workers, intake og websearch under samme sti - så stierne i databasen passer overalt.
+apiVersion: v1
+kind: Service
+metadata:
+  name: indexworker
+  namespace: soegemaskine
+  labels: { app: indexworker }
+spec:
+  clusterIP: None            # kun til Prometheus (metrikker fra hver pod)
+  selector: { app: indexworker }
+  ports: [{ name: metrics, port: 9101 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: indexworker
+  namespace: soegemaskine
+spec:
+  replicas: 4
+  selector:
+    matchLabels: { app: indexworker }
+  template:
+    metadata:
+      labels: { app: indexworker }
+    spec:
+      enableServiceLinks: false   # ingen automatiske RABBITMQ_PORT=tcp://... o.l. fra Kubernetes
+      containers:
+        - name: indexworker
+          image: search-indexworker:1.0
+          imagePullPolicy: Never          # bygget direkte i minikube (k8s/deploy.sh)
+          envFrom:
+            - configMapRef: { name: soegemaskine-config }
+            - secretRef: { name: soegemaskine-secrets }
+          env:
+            - name: WORKER_NAME           # pod-navnet bruges i logs og metrikker
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+            - { name: LOKI_URL, value: "http://loki.monitoring:3100" }
+          ports: [{ name: metrics, containerPort: 9101 }]
+          readinessProbe:
+            httpGet: { path: /health, port: metrics }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: metrics }
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: "1", memory: 384Mi }
+          volumeMounts:
+            - { name: mails, mountPath: /data/sag, readOnly: true }
+      volumes:
+        - name: mails
+          hostPath: { path: /data/sag, type: Directory }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: intake
+  namespace: soegemaskine
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: intake }
+  template:
+    metadata:
+      labels: { app: intake }
+    spec:
+      enableServiceLinks: false   # ingen automatiske RABBITMQ_PORT=tcp://... o.l. fra Kubernetes
+      containers:
+        - name: intake
+          image: search-intake:1.0
+          imagePullPolicy: Never
+          command: ["sleep", "infinity"]   # venter på kommandoer via kubectl exec
+          envFrom:
+            - configMapRef: { name: soegemaskine-config }
+            - secretRef: { name: soegemaskine-secrets }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+          volumeMounts:
+            - { name: mails, mountPath: /data/sag, readOnly: true }
+      volumes:
+        - name: mails
+          hostPath: { path: /data/sag, type: Directory }
