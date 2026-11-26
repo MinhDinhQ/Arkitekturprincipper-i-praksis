@@ -3,132 +3,267 @@
 > AI (Claude): lavet ud fra `k8s/`, `docker-compose.yml` og koden. Gennemgå diagrammerne, så I kan forklare hvert element.
 > Billederne ligger i `docs/uml-efter/`. Mermaid-kilden står sammenklappet under hvert billede.
 
-Systemet kan køre i to miljøer:
+Systemet har **to spor**, der er adskilt fra hinanden:
 
-| Miljø | Bruges til | Start |
-|---|---|---|
-| **Kubernetes** (minikube) | Driftsmiljøet – skalering, selvheling, overvågning | `./k8s/deploy.sh` |
-| **Docker Compose** | Udvikling og hurtig opstart | `docker compose up -d` |
+- **Aflevering** (blå): nye mails kommer ind og bliver søgbare – asynkront via en kø.
+- **Søgning** (grøn): advokaten søger i alle mails – synkront, svar på under 1 s.
 
-## 1. Deploymentdiagram – Kubernetes
+Diagram 1 viser sporene uden tekniske detaljer. Diagram 2 og 3 viser, hvor delene kører.
 
-![deployment kubernetes](uml-efter/1-deployment-kubernetes.png)
+| Farve | Lag |
+|---|---|
+| Lilla | Brugerflade – det, advokaten bruger |
+| Orange | Indeksering – kø og workers |
+| Gul | Data – databaser og mails |
+| Grå | Overvågning |
+
+## 1. Overblik – de to spor
+
+![overblik](uml-efter/1-overblik.png)
+
+<details><summary>Mermaid-kilde</summary>
+
+```mermaid
+flowchart LR
+    adv(["👤 Advokat"])
+
+    subgraph ui["Brugerflade"]
+      udl["Siden<br/>Udleveringer"]
+      sog["Siden<br/>Søgning"]
+    end
+
+    subgraph idx["Indeksering"]
+      mq[["Kø<br/>(RabbitMQ)"]]
+      worker["IndexWorker × N"]
+    end
+
+    subgraph data["Data"]
+      katalog[("Katalog<br/>statusliste")]
+      shards[("Shard 1 · 2 · 3<br/>søgeindeks")]
+      cache[("Cache<br/>30 s")]
+    end
+
+    adv -- "aflevér" --> udl
+    udl -- "① registrér" --> katalog
+    udl -- "② læg i kø" --> mq
+    mq -- "③ hent" --> worker
+    worker -- "④ gem mail" --> shards
+    worker -- "⑤ markér indekseret" --> katalog
+
+    adv -- "søg" --> sog
+    sog -- "Ⓐ svar i cache?" --> cache
+    sog -- "Ⓑ søg i alle shards samtidig" --> shards
+
+    classDef ui fill:#ede7f6,stroke:#5e35b1,color:#1a1a1a
+    classDef idx fill:#fff3e0,stroke:#ef6c00,color:#1a1a1a
+    classDef data fill:#fffde7,stroke:#f9a825,color:#1a1a1a
+    classDef person fill:#ffffff,stroke:#333,color:#1a1a1a
+    class udl,sog ui
+    class mq,worker idx
+    class katalog,shards,cache data
+    class adv person
+    style ui fill:#f7f4fb,stroke:#5e35b1
+    style idx fill:#fffaf3,stroke:#ef6c00
+    style data fill:#fffef5,stroke:#f9a825
+
+    linkStyle 0,1,2,3,4,5 stroke:#1565c0,stroke-width:2px,color:#1565c0
+    linkStyle 6,7,8 stroke:#2e7d32,stroke-width:2px,color:#2e7d32
+```
+
+</details>
+
+**Aflevering (①–⑤):** mailene registreres først i statuslisten (①), så ingen mail kan gå tabt, selv hvis noget
+crasher bagefter. Derefter lægges de i køen (②). Workers henter dem (③), gemmer dem i den shard, hvor personen
+hører til (④), og markerer dem som indekseret (⑤). Først derefter fjernes beskeden fra køen (ack).
+
+**Søgning (Ⓐ–Ⓑ):** er samme søgning lavet inden for 30 s, kommer svaret fra cachen (Ⓐ). Ellers spørges alle
+shards samtidig, og svarene flettes (Ⓑ). Svarer en shard ikke inden for 2 s, vises resten med en advarsel.
+
+## 2. Deploymentdiagram – Kubernetes
+
+![deployment kubernetes](uml-efter/2-deployment-kubernetes.png)
 
 <details><summary>Mermaid-kilde</summary>
 
 ```mermaid
 flowchart TB
-    adv["«device» Advokatens browser"]
-    drift["«device» Drift (kubectl)"]
+    adv(["«device»<br/>Advokatens browser"])
 
-    subgraph node["«device» Kubernetes-node (minikube på udviklerens Mac)"]
+    subgraph node["«device» Kubernetes-node – minikube"]
       direction TB
       subgraph ns["«namespace» soegemaskine"]
         direction TB
-        web["«deployment» websearch × 3<br/>søgning + brugerflade"]
-        intake["«pod» intake<br/>afleverer udleveringer"]
-        redis["«deployment» redis<br/>resultat-cache"]
-        mq["«deployment» rabbitmq<br/>kø + fejl-kø"]
-        worker["«deployment» indexworker × 4<br/>indeksering"]
-        shards[("«statefulset» shard × 3<br/>søgeindeks pr. person")]
-        katalog[("«statefulset» katalog<br/>statusliste + shard-kort")]
-        mails[("«hostPath» /data/sag<br/>udleverede mails")]
+        subgraph lag1["Brugerflade"]
+          direction LR
+          web["«deployment»<br/><b>websearch × 3</b><br/>Søgning + Udleveringer"]
+          intake["«pod»<br/>intake<br/>(kommandolinje)"]
+        end
+        subgraph lag2["Indeksering"]
+          direction LR
+          mq[["«deployment»<br/><b>rabbitmq</b><br/>kø + fejl-kø"]]
+          worker["«deployment»<br/><b>indexworker × 4</b>"]
+        end
+        subgraph lag3["Data"]
+          direction LR
+          redis[("«deployment»<br/><b>redis</b><br/>fælles cache")]
+          shards[("«statefulset»<br/><b>shard × 3</b><br/>søgeindeks")]
+          katalog[("«statefulset»<br/><b>katalog</b><br/>statusliste")]
+          mails[("«hostPath»<br/><b>/data/sag</b><br/>mails")]
+        end
       end
-      subgraph mon["«namespace» monitoring (Helm)"]
+      subgraph mon["«namespace» monitoring"]
         direction LR
-        prom["Prometheus"] --- graf["Grafana"] --- loki["Loki"]
+        prom["Prometheus"] ~~~ graf["Grafana"] ~~~ loki["Loki"]
       end
     end
 
-    adv -- "HTTP (sticky session)" --> web
-    drift -- "kubectl exec" --> intake
-    web --> redis
-    web -- "SQL, alle shards parallelt" --> shards
-    intake -- AMQP --> mq
-    mq -- AMQP --> worker
-    worker -- SQL --> shards
-    worker -- SQL --> katalog
-    intake -- SQL --> katalog
-    worker -. læser .-> mails
-    ns -. "metrikker (/metrics) og logs" .-> mon
+    adv -- "HTTP" --> web
+    web -- "AMQP" --> mq
+    intake -. "AMQP" .-> mq
+    mq -- "AMQP" --> worker
+    worker -- "SQL" --> shards
+    worker -- "SQL" --> katalog
+    worker -- "læser" --> mails
+    web -- "SQL, alle samtidig" --> shards
+    web -- "cache" --> redis
+    lag3 ~~~ mon
+
+    classDef ui fill:#ede7f6,stroke:#5e35b1,color:#1a1a1a
+    classDef idx fill:#fff3e0,stroke:#ef6c00,color:#1a1a1a
+    classDef data fill:#fffde7,stroke:#f9a825,color:#1a1a1a
+    classDef mon fill:#eceff1,stroke:#607d8b,color:#1a1a1a
+    classDef person fill:#ffffff,stroke:#333,color:#1a1a1a
+    class web,intake ui
+    class mq,worker idx
+    class redis,shards,katalog,mails data
+    class prom,graf,loki mon
+    class adv person
+    style lag1 fill:#f7f4fb,stroke:#5e35b1
+    style lag2 fill:#fffaf3,stroke:#ef6c00
+    style lag3 fill:#fffef5,stroke:#f9a825
+    style mon fill:#f5f7f8,stroke:#607d8b
+    style ns fill:#ffffff,stroke:#999
+    style node fill:#fafafa,stroke:#666
+
+    linkStyle 3,5,6,7,8 stroke:#1565c0,stroke-width:2px,color:#1565c0
+    linkStyle 4 stroke:#1565c0,stroke-width:1px,color:#1565c0
+    linkStyle 9,10 stroke:#2e7d32,stroke-width:2px,color:#2e7d32
 ```
 
 </details>
 
-## 2. Deploymentdiagram – Docker Compose
+- **Blå pile = aflevering, grønne = søgning.** Websiden skriver også til katalog og læser mails (udeladt for
+  overskuelighedens skyld).
+- `intake` er et alternativ til siden Udleveringer: samme kode, men fra kommandolinjen (`kubectl exec`).
+- Overvågning: Prometheus henter `/metrics` fra websearch, indexworker og rabbitmq. Workers sender logs til Loki.
+  Grafana viser begge dele. Installeret med Helm.
 
-![deployment docker compose](uml-efter/2-deployment-docker-compose.png)
+## 3. Deploymentdiagram – Docker Compose
+
+![deployment docker compose](uml-efter/3-deployment-docker-compose.png)
 
 <details><summary>Mermaid-kilde</summary>
 
 ```mermaid
 flowchart TB
-    adv["«device» Advokatens browser"]
+    adv(["«device»<br/>Advokatens browser"])
 
     subgraph mac["«device» Udviklerens Mac"]
       direction TB
-      subgraph net[".NET (dotnet run)"]
-        direction LR
-        intake["«artifact» Intake.dll"]
-        worker["«artifact» IndexWorker.dll × N<br/>/metrics på 9100+N"]
-      end
       subgraph docker["«execution environment» Docker Compose"]
         direction TB
-        web["«container» websearch<br/>:5200"]
-        mq["«container» rabbitmq<br/>:5673"]
-        shards[("«container» shard-1 · shard-2 · shard-3<br/>:5441–5443")]
-        katalog[("«container» postgres (katalog)<br/>:5433")]
+        subgraph lag1["Brugerflade"]
+          direction LR
+          web["«container»<br/><b>websearch</b><br/>:5200"]
+        end
+        subgraph lag2["Indeksering"]
+          direction LR
+          mq[["«container»<br/><b>rabbitmq</b><br/>:5673"]]
+          worker["«container»<br/><b>indexworker × 4</b>"]
+        end
+        subgraph lag3["Data"]
+          direction LR
+          shards[("«container»<br/><b>shard-1 · 2 · 3</b><br/>:5441–5443")]
+          katalog[("«container»<br/><b>postgres</b> (katalog)<br/>:5433")]
+        end
         subgraph mon["Overvågning"]
           direction LR
-          prom["prometheus :9090"] --- graf["grafana :3000"] --- loki["loki :3100"]
+          prom["prometheus :9090"] ~~~ graf["grafana :3000"] ~~~ loki["loki :3100"]
         end
       end
-      mails[("«folder» Data/sag<br/>udleverede mails")]
+      mails[("«folder»<br/><b>Data/sag</b><br/>mails")]
     end
 
-    adv -- HTTP --> web
-    intake -- AMQP --> mq
-    mq -- AMQP --> worker
-    worker -- SQL --> shards
-    worker -- SQL --> katalog
-    intake -- SQL --> katalog
-    web -- "SQL, parallelt" --> shards
-    worker -. læser .-> mails
-    web -. "læser (monteret)" .-> mails
+    adv -- "HTTP" --> web
+    web -- "AMQP" --> mq
+    mq -- "AMQP" --> worker
+    worker -- "SQL" --> shards
+    worker -- "SQL" --> katalog
+    worker -- "læser" --> mails
+    web -- "SQL, alle samtidig" --> shards
+    lag3 ~~~ mon
+
+    classDef ui fill:#ede7f6,stroke:#5e35b1,color:#1a1a1a
+    classDef idx fill:#fff3e0,stroke:#ef6c00,color:#1a1a1a
+    classDef data fill:#fffde7,stroke:#f9a825,color:#1a1a1a
+    classDef mon fill:#eceff1,stroke:#607d8b,color:#1a1a1a
+    classDef person fill:#ffffff,stroke:#333,color:#1a1a1a
+    class web ui
+    class mq,worker idx
+    class shards,katalog,mails data
+    class prom,graf,loki mon
+    class adv person
+    style lag1 fill:#f7f4fb,stroke:#5e35b1
+    style lag2 fill:#fffaf3,stroke:#ef6c00
+    style lag3 fill:#fffef5,stroke:#f9a825
+    style mon fill:#f5f7f8,stroke:#607d8b
+    style docker fill:#ffffff,stroke:#999
+    style mac fill:#fafafa,stroke:#666
+
+    linkStyle 3,4,5,6,7 stroke:#1565c0,stroke-width:2px,color:#1565c0
+    linkStyle 8 stroke:#2e7d32,stroke-width:2px,color:#2e7d32
 ```
 
 </details>
 
-Prometheus henter `/metrics` fra websearch, rabbitmq og IndexWorkers (via `host.docker.internal`), og
-IndexWorkers sender logs til Loki. Pilene er udeladt for overskuelighedens skyld.
+**Forskelle fra Kubernetes:**
 
-**Forskelle fra Kubernetes:** Intake og IndexWorker kører med `dotnet run` uden for Docker, der er ingen Redis
-(resultat-cachen ligger i websidens hukommelse), kun én web-instans, og intet starter automatisk igen, hvis det dør.
+| | Kubernetes | Docker Compose |
+|---|---|---|
+| websearch | 3 kopier | 1 kopi |
+| Resultat-cache | Redis (fælles for alle web-kopier) | i websidens hukommelse |
+| indexworker | 4 kopier, `kubectl scale` | 4 kopier, `docker compose up --scale indexworker=N` |
+| Dør en del | startes automatisk igen (selvheling) | `restart: unless-stopped` – kun ved crash |
+| Bruges til | driftsmiljøet | udvikling og hurtig opstart |
 
 ## Hvad diagrammerne viser
 
 | Element | Akse / princip | Hvorfor |
 |---|---|---|
-| `indexworker × N` | **X-skalering** | Ens, tilstandsløse workers deler køen |
-| `websearch × 3` (Kubernetes) | **X-skalering** | Flere advokater kan søge samtidig. Sticky sessions, da Blazor holder tilstand pr. bruger |
+| `indexworker × N` | **X-skalering** | Ens, tilstandsløse workers deler køen (competing consumers) |
+| `websearch × 3` | **X-skalering** | Flere advokater kan søge samtidig |
 | `shard × 3` | **Z-skalering** | Hver shard er sin egen database med nogle af personernes mails |
 | `katalog` adskilt fra shards | **Y-skalering (data)** | Statusliste og shard-kort er adskilt fra søgeindekset |
-| `intake` → `rabbitmq` → `indexworker` | **Y + asynkront design** | Aflevering og indeksering er adskilt med en kø imellem |
-| `redis` (Kubernetes) | **Caching** | Fælles resultat-cache, så web-pods ikke har hver sin |
+| Aflevering og søgning er to spor | **Y-skalering + asynkront design** | Indeksering kører via en kø og påvirker ikke søgningen |
+| `redis` | **Caching** | Fælles resultat-cache, så web-kopierne ikke har hver sin |
+| Timeout pr. shard | **Fejlisolering** | En shard, der hænger, stopper ikke hele søgningen |
 | Overvågning | **Design til overvågning** | Prometheus henter metrikker, Loki samler logs, Grafana viser dem |
 
 ### Kommunikation
 
-| Fra → til | Protokol |
-|---|---|
-| Browser → websearch | HTTP + SignalR (Blazor) |
-| intake → rabbitmq → indexworker | AMQP |
-| indexworker / websearch / intake → databaser | SQL (Postgres) |
-| Prometheus → indexworker / websearch / rabbitmq | HTTP, `/metrics` hvert 5. s |
-| indexworker → Loki | HTTP (NLog) |
+| Fra → til | Protokol | Hvorfor |
+|---|---|---|
+| Browser → websearch | HTTP + SignalR (Blazor) | |
+| websearch / intake → rabbitmq → indexworker | **AMQP** | Asynkront. Ack sikrer, at en besked først slettes, når mailen er gemt |
+| indexworker / websearch → databaser | SQL (Postgres) | |
+| Prometheus → indexworker / websearch / rabbitmq | HTTP, `/metrics` hvert 5. s | |
+| indexworker → Loki | HTTP (NLog) | |
 
 ### Begrænsninger
 
 - **Én maskine:** begge miljøer kører på én maskine. Z-skaleringens fulde gevinst kræver shards på flere noder.
 - **Mails på disken (`hostPath` / `Data/sag`):** virker kun med én node. Med flere skal mailene ligge på delt lager.
 - **Én database pr. shard:** dør en shard, er dens personers mails ikke søgbare, til den er startet igen.
+  Søgningen fortsætter dog med de andre shards og viser en advarsel.
+- **RabbitMQ i Kubernetes gemmer ikke køen på disk (`emptyDir`):** genstarter den, mistes beskederne i køen.
+  Statuslisten har dem stadig, og `Intake --genoptag` sender dem igen.
