@@ -52,5 +52,12 @@ tidspunkt;test;maaling;vaerdi;enhed;mails_i_sagen;note
 2026-11-17 11:00:46;K1-efter;tid_til_soegbar_udlevering_2;22.6;s;11830;4 workers, løbende indeksering, 0 fejlet
 2026-11-17 11:00:46;K1-efter;tid_til_soegbar_udlevering_3;22.2;s;9354;4 workers, løbende indeksering, 0 fejlet
 2026-11-17 11:00:46;K1-efter;tid_til_soegbar_udlevering_4;49.5;s;21734;4 workers, løbende indeksering, 0 fejlet
-2026-11-26 12:58:53;S5;svartid_p95_3_shards;92;ms;50850;median 56 ms, 30 søgninger, hits: 1519 692 1914 1470 13001 1596
-2026-11-26 12:59:30;S5;svartid_p95_3_shards;21;ms;50850;median 10 ms, 30 søgninger, hits: 1519 692 1914 1470 13001 1596
+2026-11-26 12:58:53;S5;svartid_p95_3_shards;92;ms;50850;median 56 ms, 30 søgninger, hits: 1519 692 1914 1470 13001 1596 - UGYLDIG: kun ca. 14000 mails var indekseret (se Maalinger.md)
+2026-11-26 12:59:30;S5;svartid_p95_3_shards;21;ms;50850;median 10 ms, 30 søgninger, hits: 1519 692 1914 1470 13001 1596 - UGYLDIG: kun ca. 14000 mails var indekseret (se Maalinger.md)
+2026-11-26 14:52:45;B1-efter;svartid_p95_uden_indeksering;66;ms;50850;median 10 ms, 30 søgninger, 3 shards, ingen cache
+2026-11-26 14:52:45;B1-efter;svartid_p95_under_indeksering;285;ms;50850;median 32 ms, max 459 ms, 114 søgninger mens Udlevering 4 (21734 mails) blev indekseret på 51.7 s af 4 workers
+2026-11-26 14:52:45;B1-efter;ufuldstaendige_svar;0;søgeord;50850;under indeksering: søgeord, der mistede hits, der allerede var søgbare; 0 ufuldstændige shard-svar
+2026-11-26 15:05:00;S5-batch;svartid_p95_gammel_kode;97;ms;50850;kørsel 1, median 15 ms, 2 kald pr. resultat
+2026-11-26 15:05:00;S5-batch;svartid_p95_ny_kode;89;ms;50850;kørsel 1, median 14 ms, 3 kald i alt
+2026-11-26 15:05:00;S5-batch;svartid_p95_gammel_kode;238;ms;50850;kørsel 2, median 21 ms
+2026-11-26 15:05:00;S5-batch;svartid_p95_ny_kode;131;ms;50850;kørsel 2, median 18 ms

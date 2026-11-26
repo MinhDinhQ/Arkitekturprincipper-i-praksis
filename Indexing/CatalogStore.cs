@@ -209,8 +209,14 @@ public class CatalogStore : IDisposable
         return cmd.ExecuteNonQuery();
     }
 
-    public List<string> PendingPaths() =>
-        Query("SELECT path FROM delivery WHERE status = 'afleveret'", r => r.GetString(0));
+    /// <summary>
+    /// Mails, der endnu ikke er indekseret. Med <paramref name="olderThan"/> kun dem, der har ventet
+    /// mindst så længe - så mails, der lige er afleveret og stadig er på vej, ikke kommer med.
+    /// </summary>
+    public List<string> PendingPaths(TimeSpan? olderThan = null) => Query(
+        $"SELECT path FROM delivery WHERE status = 'afleveret' " +
+        $"AND delivered_at < now() - make_interval(secs => {(int)(olderThan?.TotalSeconds ?? 0)})",
+        r => r.GetString(0));
 
     public List<DeliveryStatus> GetStatus() => Query("""
         SELECT delivery,

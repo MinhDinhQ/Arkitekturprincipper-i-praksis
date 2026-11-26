@@ -67,6 +67,7 @@ En mail, der fejler 3 gange, markeres *fejlet* og flyttes til køen `index-files
 dotnet run --project Intake -- --udlevering "Udlevering 1" Data/sag/medium/allen-p   # navngiv udleveringen
 dotnet run --project Intake -- --status      # status pr. udlevering, K3-regnestykket og fejlede mails
 dotnet run --project Intake -- --genoptag    # send mails, der sidder fast i "afleveret", igen
+#  (sker også automatisk hvert 2. min: servicen "genoptager" i compose / CronJob "genoptag" i Kubernetes)
 ```
 
 **Overvågning** (startes med `docker compose up -d`):

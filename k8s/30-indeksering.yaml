@@ -90,3 +90,37 @@ spec:
       volumes:
         - name: mails
           hostPath: { path: /data/sag, type: Directory }
+---
+# Automatisk genoptagelse (K3). Hvert 2. minut: mails, der sidder fast i "afleveret" i kataloget,
+# sendes til køen igen - fx fordi RabbitMQ genstartede og mistede køen (den har kun emptyDir).
+# Kun når køen er tom, og kun mails, der har ventet over 2 min. Samme kode som "Intake --genoptag".
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: genoptag
+  namespace: soegemaskine
+spec:
+  schedule: "*/2 * * * *"
+  concurrencyPolicy: Forbid        # aldrig to kørsler på samme tid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0              # fejler en kørsel, prøver den næste om 2 min
+      activeDeadlineSeconds: 100
+      template:
+        metadata:
+          labels: { app: genoptag }
+        spec:
+          restartPolicy: Never
+          enableServiceLinks: false
+          containers:
+            - name: genoptag
+              image: search-intake:1.0
+              imagePullPolicy: Never
+              args: ["--genoptag-auto"]
+              envFrom:
+                - configMapRef: { name: soegemaskine-config }
+                - secretRef: { name: soegemaskine-secrets }
+              resources:
+                requests: { cpu: 50m, memory: 64Mi }

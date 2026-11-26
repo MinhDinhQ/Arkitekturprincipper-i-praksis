@@ -72,7 +72,8 @@ Kubernetes-testen afslørede fejl, der ikke viste sig i docker-compose:
 ## Begrænsninger
 
 - **RabbitMQ bruger `emptyDir`:** genstartes RabbitMQ-pod'en, mistes beskeder i køen. Mails, der var afleveret,
-  står dog stadig som "afleveret" i statuslisten og kan sendes igen med `Intake --genoptag`. En PVC ville løse det.
+  står dog stadig som "afleveret" i statuslisten, og CronJob'et `genoptag` sender dem automatisk igen inden for
+  ca. 2–4 minutter. En PVC til RabbitMQ ville undgå forsinkelsen.
 - **Mails på noden (`hostPath`):** virker med én minikube-node. Med flere noder skal mailene ligge på delt lager
   (fx en ReadWriteMany-volume eller objektlager).
 - **Alt på én maskine:** Z-skaleringens fulde gevinst kræver shards på flere noder.

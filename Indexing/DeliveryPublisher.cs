@@ -9,6 +9,10 @@ public record DeliveryResult(string Name, int Found, int New);
 /// <param name="Failed">mails i fejl-køen</param>
 public record QueueInfo(uint Waiting, uint Consumers, uint Failed);
 
+/// <param name="Resent">mails, der er sendt til køen igen</param>
+/// <param name="Skipped">hvorfor der ikke blev genoptaget (null = der blev kigget)</param>
+public record ResumeResult(int Resent, string? Skipped);
+
 /// <summary>
 /// Aflevering af mails: registrér dem i statuslisten og læg de NYE i køen.
 /// Bruges både af Intake (kommandolinje) og af websidens side "Udleveringer".
@@ -49,6 +53,29 @@ public sealed class DeliveryPublisher(CatalogStore catalog, IReadOnlyList<Shard>
             await Task.WhenAll(batch.Select(p => channel.BasicPublishAsync("", Settings.IndexQueue, mandatory: true,
                 basicProperties: props, body: new IndexFileMessage(p).ToBytes()).AsTask()));
         }
+    }
+
+    /// <summary>
+    /// Automatisk genoptagelse (K3): finder mails, der sidder fast i "afleveret", og lægger dem i køen igen.
+    ///
+    /// Kataloget er sandheden, køen er kun transport. Mistes beskeder i køen (fx når RabbitMQ genstarter
+    /// uden lager), står mailene stadig som "afleveret" i kataloget - og sendes igen herfra.
+    ///
+    /// For ikke at sende mails, der bare venter helt normalt, genoptages der kun, når
+    ///  - køen er tom (ellers er mailene sandsynligvis stadig på vej), og
+    ///  - mailen har ventet mindst <paramref name="minAge"/>.
+    /// Sendes en mail alligevel to gange, sker der ikke noget: indekseringen er idempotent.
+    /// "fejlet" genoptages IKKE - de har fejlet 3 gange og skal undersøges af et menneske (fejl-køen).
+    /// </summary>
+    public async Task<ResumeResult> ResumeStuckAsync(TimeSpan minAge)
+    {
+        var queue = await GetQueueInfoAsync();
+        if (queue.Waiting > 0)
+            return new ResumeResult(0, $"køen har stadig {queue.Waiting:N0} beskeder - venter");
+
+        var stuck = catalog.PendingPaths(minAge);
+        if (stuck.Count > 0) await PublishAsync(stuck);
+        return new ResumeResult(stuck.Count, null);
     }
 
     public async Task<QueueInfo> GetQueueInfoAsync()

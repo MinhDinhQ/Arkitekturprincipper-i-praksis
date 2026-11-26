@@ -144,6 +144,18 @@ services:
     depends_on: *afhaengigheder
     restart: unless-stopped
 
+  # ---------------- Automatisk genoptagelse (K3) ----------------
+  # Hvert 2. minut: mails, der sidder fast i "afleveret" i kataloget, sendes til køen igen -
+  # men kun når køen er tom, og kun mails, der har ventet over 2 min. (I Kubernetes: et CronJob.)
+  genoptager:
+    build:
+      context: .
+      dockerfile: Intake/Dockerfile
+    entrypoint: ["sh", "-c", "while true; do sleep 120; dotnet Intake.dll --genoptag-auto; done"]
+    environment: *forbindelser
+    depends_on: *afhaengigheder
+    restart: unless-stopped
+
   # ---------------- Overvågning ----------------
 
   prometheus:

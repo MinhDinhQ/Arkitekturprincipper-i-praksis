@@ -102,6 +102,7 @@ flowchart TB
           direction LR
           mq[["«deployment»<br/><b>rabbitmq</b><br/>kø + fejl-kø"]]
           worker["«deployment»<br/><b>indexworker × 4</b>"]
+          genoptag["«cronjob»<br/><b>genoptag</b><br/>hvert 2. min"]
         end
         subgraph lag3["Data"]
           direction LR
@@ -126,6 +127,8 @@ flowchart TB
     worker -- "læser" --> mails
     web -- "SQL, alle samtidig" --> shards
     web -- "cache" --> redis
+    genoptag -. "SQL: sidder noget fast?" .-> katalog
+    genoptag -. "AMQP: send igen" .-> mq
     lag3 ~~~ mon
 
     classDef ui fill:#ede7f6,stroke:#5e35b1,color:#1a1a1a
@@ -134,7 +137,7 @@ flowchart TB
     classDef mon fill:#eceff1,stroke:#607d8b,color:#1a1a1a
     classDef person fill:#ffffff,stroke:#333,color:#1a1a1a
     class web,intake ui
-    class mq,worker idx
+    class mq,worker,genoptag idx
     class redis,shards,katalog,mails data
     class prom,graf,loki mon
     class adv person
@@ -148,12 +151,15 @@ flowchart TB
     linkStyle 3,5,6,7,8 stroke:#1565c0,stroke-width:2px,color:#1565c0
     linkStyle 4 stroke:#1565c0,stroke-width:1px,color:#1565c0
     linkStyle 9,10 stroke:#2e7d32,stroke-width:2px,color:#2e7d32
+    linkStyle 11,12 stroke:#c62828,stroke-width:1.5px,color:#c62828
 ```
 
 </details>
 
-- **Blå pile = aflevering, grønne = søgning.** Websiden skriver også til katalog og læser mails (udeladt for
+- **Blå pile = aflevering, grønne = søgning, røde stiplede = automatisk genoptagelse.** Websiden skriver også til katalog og læser mails (udeladt for
   overskuelighedens skyld).
+- `genoptag` (CronJob) kører hvert 2. minut: står der mails i `afleveret` i kataloget i over 2 min, mens køen er
+  tom, er de gået tabt fra køen – og sendes igen. Kataloget er sandheden, køen er kun transport.
 - `intake` er et alternativ til siden Udleveringer: samme kode, men fra kommandolinjen (`kubectl exec`).
 - Overvågning: Prometheus henter `/metrics` fra websearch, indexworker og rabbitmq. Workers sender logs til Loki.
   Grafana viser begge dele. Installeret med Helm.
@@ -180,6 +186,7 @@ flowchart TB
           direction LR
           mq[["«container»<br/><b>rabbitmq</b><br/>:5673"]]
           worker["«container»<br/><b>indexworker × 4</b>"]
+          genoptager["«container»<br/><b>genoptager</b><br/>hvert 2. min"]
         end
         subgraph lag3["Data"]
           direction LR
@@ -201,6 +208,8 @@ flowchart TB
     worker -- "SQL" --> katalog
     worker -- "læser" --> mails
     web -- "SQL, alle samtidig" --> shards
+    genoptager -. "SQL: sidder noget fast?" .-> katalog
+    genoptager -. "AMQP: send igen" .-> mq
     lag3 ~~~ mon
 
     classDef ui fill:#ede7f6,stroke:#5e35b1,color:#1a1a1a
@@ -209,7 +218,7 @@ flowchart TB
     classDef mon fill:#eceff1,stroke:#607d8b,color:#1a1a1a
     classDef person fill:#ffffff,stroke:#333,color:#1a1a1a
     class web ui
-    class mq,worker idx
+    class mq,worker,genoptager idx
     class shards,katalog,mails data
     class prom,graf,loki mon
     class adv person
@@ -222,6 +231,7 @@ flowchart TB
 
     linkStyle 3,4,5,6,7 stroke:#1565c0,stroke-width:2px,color:#1565c0
     linkStyle 8 stroke:#2e7d32,stroke-width:2px,color:#2e7d32
+    linkStyle 9,10 stroke:#c62828,stroke-width:1.5px,color:#c62828
 ```
 
 </details>
@@ -234,6 +244,7 @@ flowchart TB
 | Resultat-cache | Redis (fælles for alle web-kopier) | i websidens hukommelse |
 | indexworker | 4 kopier, `kubectl scale` | 4 kopier, `docker compose up --scale indexworker=N` |
 | Dør en del | startes automatisk igen (selvheling) | `restart: unless-stopped` – kun ved crash |
+| Genoptagelse af tabte mails | CronJob `genoptag` hvert 2. min | service `genoptager` (løkke hvert 2. min) |
 | Bruges til | driftsmiljøet | udvikling og hurtig opstart |
 
 ## Hvad diagrammerne viser
@@ -247,6 +258,7 @@ flowchart TB
 | Aflevering og søgning er to spor | **Y-skalering + asynkront design** | Indeksering kører via en kø og påvirker ikke søgningen |
 | `redis` | **Caching** | Fælles resultat-cache, så web-kopierne ikke har hver sin |
 | Timeout pr. shard | **Fejlisolering** | En shard, der hænger, stopper ikke hele søgningen |
+| `genoptag` (CronJob) / `genoptager` | **Selvheling (K3)** | Mails, der mistes i køen, findes via kataloget og sendes igen automatisk |
 | Overvågning | **Design til overvågning** | Prometheus henter metrikker, Loki samler logs, Grafana viser dem |
 
 ### Kommunikation
@@ -266,4 +278,5 @@ flowchart TB
 - **Én database pr. shard:** dør en shard, er dens personers mails ikke søgbare, til den er startet igen.
   Søgningen fortsætter dog med de andre shards og viser en advarsel.
 - **RabbitMQ i Kubernetes gemmer ikke køen på disk (`emptyDir`):** genstarter den, mistes beskederne i køen.
-  Statuslisten har dem stadig, og `Intake --genoptag` sender dem igen.
+  Statuslisten har dem stadig, og `genoptag` sender dem automatisk igen inden for ca. 2–4 minutter.
+  Det kan altså forsinke enkelte mails, men ingen går tabt. En PersistentVolume til RabbitMQ ville undgå forsinkelsen.

@@ -8,6 +8,9 @@ using Indexing;
 //   Intake [--udlevering <navn>] <mappe> [mappe ...]   aflevér mails (kun nye mails sendes videre)
 //   Intake --status                                    status pr. udlevering + fejlede mails (K1, K3)
 //   Intake --genoptag                                  send mails, der sidder fast i "afleveret", igen
+//   Intake --genoptag-auto                             det samme, men kun når køen er tom og mailen har
+//                                                      ventet > 2 min (køres automatisk - se docs/UML-efter.md)
+//   Intake --slet <udlevering>                         slet én udlevering fra søgeindeks og statusliste
 //   Intake --count                                     antal indekserede dokumenter
 //   Intake --reset                                     tøm indeks, statusliste og køer (til målinger)
 
@@ -49,6 +52,29 @@ if (args[0] == "--genoptag")
     var pending = store.PendingPaths();
     await publisher.PublishAsync(pending);
     Console.WriteLine($"{pending.Count} mails, der ikke var færdige, er sendt til køen igen.");
+    return 0;
+}
+
+// Slet én udlevering fra søgeindekset og statuslisten (samme som knappen på siden Udleveringer)
+if (args[0] == "--slet" && args.Length > 1)
+{
+    var removed = publisher.DeleteDelivery(args[1]);
+    Console.WriteLine($"'{args[1]}': {removed:N0} mails er slettet fra søgeindekset og statuslisten.");
+    return 0;
+}
+
+// Automatisk udgave - køres af et CronJob (Kubernetes) eller servicen "genoptager" (docker-compose)
+if (args[0] == "--genoptag-auto")
+{
+    var minAge = TimeSpan.FromSeconds(
+        int.TryParse(Environment.GetEnvironmentVariable("GENOPTAG_MIN_ALDER_S"), out var s) ? s : 120);
+    var resumed = await publisher.ResumeStuckAsync(minAge);
+    var now = DateTime.Now.ToString("HH:mm:ss");
+    Console.WriteLine(resumed.Skipped is { } why
+        ? $"{now} Genoptager ikke: {why}."
+        : resumed.Resent > 0
+            ? $"{now} {resumed.Resent:N0} mails sad fast i 'afleveret' i over {minAge.TotalSeconds:0} s og er sendt til køen igen."
+            : $"{now} Ingen mails sidder fast.");
     return 0;
 }
 

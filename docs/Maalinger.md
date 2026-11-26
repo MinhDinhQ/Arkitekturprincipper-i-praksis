@@ -149,18 +149,67 @@ Hele sagen (K1-målingen): `afleveret 50.850 = indekseret 50.850 + fejlet 0 ✓`
 viste 50.850. Forskellen skyldes, at Prometheus henter metrikker hvert 5. sekund, og workerne blev stoppet lige
 efter sidste mail – den sidste opdatering blev aldrig hentet. Scriptet venter nu 6 s, før workerne stoppes.
 
+### Efter – automatisk genoptagelse af mails, der mistes i køen – 26.11.2026
+Kataloget er sandheden, og køen er kun transport. Hver 2. minut tjekker `genoptager` (compose) / CronJob'et
+`genoptag` (Kubernetes): er køen tom, og står der mails i `afleveret` i over 2 min, er de gået tabt fra køen og
+sendes igen (`Intake --genoptag-auto`).
+
+Test i docker-compose: 7.932 mails fra udlevering 1 sat tilbage til `afleveret` i kataloget, mens køen var tom.
+Det er den samme situation, som når RabbitMQ genstarter uden lager.
+
+| | |
+|---|---|
+| Opdaget og sendt igen | automatisk, efter ca. 2 min ("7.932 mails sad fast … og er sendt til køen igen") |
+| Alle søgbare igen | efter **123 s** – `indekseret 50.850`, `afleveret 0` |
+| Dubletter i shards | **0** (dokumenter = unikke mails i alle tre shards), fordi indekseringen er idempotent |
+
+Mails med status `fejlet` genoptages bevidst ikke: de har fejlet 3 gange og ligger i fejl-køen til et menneske.
+
 ## B1 – Søgning under indeksering  · krav: under 1 s (p95)
 
-| | Uden indeksering | Med indeksering (før) | Med indeksering (efter) |
-|---|---|---|---|
-| Median | 145 ms ¹ | 202–310 ms ¹ | |
-| p95 | 668 ms ¹ ² | 5.627–6.893 ms ¹ | |
-| Max | 668 ms ¹ | 7.571–15.755 ms ¹ | |
-| Komplette svar? | Ja | **Nej** – alle 6 søgeord gav forskelligt antal hits undervejs ¹ | |
-| **Hele sagen (50.850 mails): p95** | **3.811 ms** | **8.052 ms**, ufuldstændige svar | |
+### Før
+| | Uden indeksering | Med indeksering |
+|---|---|---|
+| Median | 145 ms ¹ | 202–310 ms ¹ |
+| p95 | 668 ms ¹ ² | 5.627–6.893 ms ¹ |
+| Max | 668 ms ¹ | 7.571–15.755 ms ¹ |
+| Komplette svar? | Ja | **Nej** – alle 6 søgeord gav forskelligt antal hits undervejs ¹ |
+| **Hele sagen (50.850 mails): p95** | **3.811 ms** | **8.052 ms**, ufuldstændige svar |
 
 Eksempel fra pilotkørslen: søgningen *"california contract"* gav 394 hits før indeksering, men 54, 136 og
 170 hits under indeksering. En advokat ville få færre beviser at se uden nogen advarsel.
+
+### Efter – søgning mens en udlevering indekseres – 26.11.2026
+`./scripts/maaling/b1-efter.sh` på docker-compose (3 shards, 4 workers). Hele sagen (50.850 mails) søges først
+uden indeksering. Derefter slettes udlevering 4 (21.734 mails) og afleveres igen, mens der søges hvert ½ sekund.
+Der søges med ConsoleSearch **uden resultat-cache**, så tiden er databasernes. Én kørsel.
+
+| | Før: uden indeksering | Før: med indeksering | **Efter: uden indeksering** | **Efter: med indeksering** |
+|---|---|---|---|---|
+| Median | – | – | 10 ms | **32 ms** |
+| **p95** | 3.811 ms | 8.052 ms | 66 ms | **285 ms** |
+| Max | – | – | 74 ms | 459 ms |
+| Søgninger | 30 | 30 | 30 | 114 (mens 21.734 mails blev indekseret på 51,7 s) |
+| Komplette svar? | Ja | **Nej** | Ja | **Ja** – 0 af 6 søgeord mistede hits |
+
+Fuldstændighed under indeksering – hits pr. søgeord:
+
+| Søgeord | Uden udlevering 4 | Under indeksering (min–max) | Hele sagen |
+|---|---|---|---|
+| gas price | 4.086 | 4.086–6.493 | 6.493 ✓ |
+| california contract | 969 | 969–2.029 | 2.029 ✓ |
+| meeting tomorrow | 4.858 | 4.858–7.767 | 7.767 ✓ |
+| power market | 2.510 | 2.510–4.735 | 4.735 ✓ |
+| enron deal | 28.009 | 28.107–48.105 | 48.105 ✓ |
+| energy report | 2.820 | 2.857–5.286 | 5.286 ✓ |
+
+- **B1 er opfyldt, også under indeksering:** p95 285 ms mod kravet på 1.000 ms – før var det 8.052 ms.
+- **Ingen svar mangler noget:** hits stiger kun, efterhånden som nye mails bliver søgbare. Mails, der allerede var
+  søgbare, forsvinder aldrig. Før faldt "california contract" fra 394 til 54 hits, fordi indexeren slettede tabellerne.
+- **Indekseringen koster stadig noget:** p95 stiger fra 66 til 285 ms, fordi workers og søgning deler de samme
+  databaser og den samme maskine. Kravet holder med god margin, men det er ikke "ingen påvirkning".
+- Websiden har desuden resultat-cachen (30 s), som gør gentagne søgninger hurtigere. Den er bevidst ikke med her.
+- **Begrænsning:** én kørsel og én bruger ad gangen. Mange samtidige advokater er ikke målt.
 
 ## Z-skalering – søgeindekset delt op pr. person (løsning B)
 
@@ -187,22 +236,27 @@ shards parallelt og fletter resultaterne. Målt 16.11.2026 på udviklerens MacBo
 ### Færre databasekald pr. søgning – 26.11.2026
 For hvert resultat hentede søgningen dokumentet og de manglende ord med to kald. Med 100 resultater var det
 200 kald pr. shard. Nu hentes de i tre samlede kald (`WHERE id = ANY(@ids)`), se `Shared/Search/SearchLogic.cs`.
-Målt med `s5-soegning-shards.sh` på 3 shards (50.850 mails), 100 resultater pr. søgning, 30 søgninger:
+Gammel og ny kode kørt skiftevis mod de samme 3 shards med hele sagen (50.850 mails), 100 resultater pr. søgning,
+30 søgninger pr. kørsel:
 
-| | Før | Efter |
+| | Gammel kode, kørsel 1 / 2 | Ny kode, kørsel 1 / 2 |
 |---|---|---|
-| Median | 56 ms | **10 ms** |
-| **p95** | 92 ms | **21 ms** |
-| Max | 116 ms | 22 ms |
-| Resultater | | **identiske**: samme dokumenter, hits og manglende ord |
+| Median | 15 / 21 ms | **14 / 18 ms** |
+| p95 | 97 / 238 ms | **89 / 131 ms** |
+| Max | 125 / 278 ms | 108 / 217 ms |
+| Resultater | | **identiske**: samme hits for alle søgeord |
 
-Søgetiden faldt ca. 4–5×. Det er en større gevinst end opdelingen i shards (327 → 122 ms), fordi
-flaskehalsen var antallet af kald til databasen, ikke databasens størrelse.
+- **Gevinsten er lille** (ca. 10–15 % på medianen) og ligger inden for spredningen mellem to kørsler.
+  Søgetiden domineres af at tælle forekomster for almindelige ord (fx "enron deal": 48.105 hits), ikke af
+  kaldene pr. resultat.
+- **Rettelse:** en første måling samme dag viste 56 → 10 ms ("4–5×"). Den var forkert: kun ca. 14.000 mails var
+  indekseret i compose på det tidspunkt, og den gamle kode blev målt lige efter, at databaserne var startet
+  (kolde caches). De to rækker i `resultater.csv` er markeret som ugyldige.
 
 ### Fejlisolering: timeout pr. shard – 26.11.2026
 Før ventede søgningen på **alle** shards. Hang én shard, hang hele søgningen. Nu får hver shard højst 2 s
 (`SHARD_TIMEOUT_MS`). Svarer den ikke i tide, vises resultatet fra de andre med en advarsel, og svaret caches ikke.
-Testet med 50.850 mails:
+Testet i docker-compose med ca. 14.000 indekserede mails (en funktionstest – tiderne er ikke en præstationsmåling):
 
 | Situation | Svar |
 |---|---|
@@ -242,4 +296,4 @@ Prometheus tæller tilfældene i `search_shard_failures_total{shard}`. Princippe
 | K1 | **Nej** fra udlevering 4 (12,9 min) – udlevering 3 var lige på grænsen (299 s). **Efter S1: ja – 13,6–45,1 s** | Hele sagen indekseres forfra, og indexeren bliver langsommere jo større databasen er |
 | K2 | **Nej** | To indexere crasher – id'er tildeles i hukommelsen. **Efter S2: ja fra 1 til 2 workers (1,91×)**, men databasen begrænser fra 4 workers |
 | K3 | **Nej** | 6.498 mails manglede, og intet registrerede det. **Efter S3: ja** – 0 tabt ved worker-crash, fejlede mails registreres |
-| B1 | **Nej** | Under indeksering: p95 op til 8 s og ufuldstændige svar, fordi indexeren sletter tabellerne. På hele sagen er p95 3,8 s **selv uden** indeksering. |
+| B1 | **Nej** | Under indeksering: p95 op til 8 s og ufuldstændige svar, fordi indexeren sletter tabellerne. På hele sagen er p95 3,8 s **selv uden** indeksering. **Efter: ja – p95 285 ms under indeksering og 0 ufuldstændige svar** |
