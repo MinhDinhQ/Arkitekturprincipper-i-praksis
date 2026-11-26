@@ -98,6 +98,12 @@ services:
       SearchMode: shards
       # Inde i Docker hedder databaserne shard-1/2/3 (ikke localhost)
       SHARDS: "Host=shard-1;Port=5432;Username=search;Password=search;Database=search|Host=shard-2;Port=5432;Username=search;Password=search;Database=search|Host=shard-3;Port=5432;Username=search;Password=search;Database=search"
+      # Siden "Udleveringer": statuslisten (katalog), køen og hvor mailene ligger
+      CATALOG: "Host=postgres;Port=5432;Username=search;Password=search;Database=search"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      MAIL_ROOT: "${PWD}/Data/sag/medium"
+      GrafanaUrl: "http://localhost:3000/d/soegemaskine-indeksering"
     ports:
       - "5200:8080"
     volumes:
@@ -105,6 +111,8 @@ services:
       # værtsmaskinen, så Data-mappen monteres under SAMME sti (kør docker compose fra repo-roden).
       - "${PWD}/Data:${PWD}/Data:ro"
     depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
       shard-1: { condition: service_healthy }
       shard-2: { condition: service_healthy }
       shard-3: { condition: service_healthy }

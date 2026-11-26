@@ -1,0 +1,228 @@
+@page "/udleveringer"
+@rendermode InteractiveServer
+@using Indexing
+@using WebSearch.Services
+@implements IDisposable
+@inject IServiceProvider Services
+@inject IConfiguration Config
+
+<PageTitle>Udleveringer · Sag 117/2026</PageTitle>
+
+<main class="page">
+    <section class="case">
+        <div>
+            <div class="case-label">Sag 117/2026</div>
+            <h1>Udleveringer fra modparten</h1>
+            <div class="case-meta">Modtag en udlevering, og følg med, mens mailene bliver søgbare</div>
+        </div>
+    </section>
+
+    @if (catalog is null || publisher is null || udleveringer is null)
+    {
+        <div class="notice warn">Udleveringer kan kun modtages i den skalerede udgave (<code>SearchMode = shards</code>).</div>
+    }
+    else
+    {
+        @if (!udleveringer.MailsAvailable)
+        {
+            <div class="notice warn">Finder ikke mailene i <code>@udleveringer.MailRoot</code>. Kør <code>./scripts/opsaetning.sh</code> (docker-compose) eller <code>./k8s/deploy.sh</code> (Kubernetes).</div>
+        }
+        @if (message is not null)
+        {
+            <div class="notice @(messageIsError ? "error" : "ok")">@message</div>
+        }
+
+        <div class="queue">
+            @if (queue is { } q)
+            {
+                <span>I køen: <strong>@q.Waiting.ToString("N0")</strong></span>
+                <span>Workers, der lytter: <strong>@q.Consumers</strong></span>
+                <span>I fejl-køen: <strong>@q.Failed</strong></span>
+            }
+            else
+            {
+                <span class="muted">Køen svarer ikke</span>
+            }
+            <span>Indekseret i alt: <strong>@status.Sum(s => s.Indexed).ToString("N0")</strong></span>
+        </div>
+
+        @if (queue is { Waiting: > 0, Consumers: 0 })
+        {
+            <div class="notice warn">Der ligger mails i køen, men ingen workers lytter. Start en IndexWorker (<code>dotnet run --project IndexWorker -- w1</code>).</div>
+        }
+
+        <div class="deliveries">
+            @foreach (var d in Udleveringer.All)
+            {
+                var row = status.FirstOrDefault(s => s.Delivery == d.Name);
+                var mails = udleveringer.CountMails(d);
+                <div class="delivery">
+                    <h3>@d.Name</h3>
+                    <div class="who">@d.Description · @string.Join(", ", d.Persons)</div>
+                    <div class="count"><strong>@mails.ToString("N0")</strong> mails</div>
+
+                    @if (row is null)
+                    {
+                        <div class="state idle">Ikke modtaget</div>
+                    }
+                    else if (row.Pending > 0)
+                    {
+                        var done = row.Indexed + row.Failed;
+                        <div class="state busy">Indekseres … @done.ToString("N0") af @row.Total.ToString("N0")</div>
+                        <div class="progress"><span style="width:@(row.Total == 0 ? 0 : 100 * done / row.Total)%"></span></div>
+                    }
+                    else
+                    {
+                        <div class="state done">Søgbar efter @(row.SecondsToSearchable?.ToString("F1")) s@(row.Failed > 0 ? $" · {row.Failed} fejlet" : "")</div>
+                        <div class="progress"><span style="width:100%"></span></div>
+                    }
+
+                    <button disabled="@(busy || !udleveringer.MailsAvailable)" @onclick="() => DeliverAsync(d)">
+                        @(row is null ? "Modtag udlevering" : "Modtag igen")
+                    </button>
+                    @if (row is { Pending: 0 })
+                    {
+                        <button class="danger" disabled="@(busy || Indexing)" @onclick="() => DeleteAsync(d)">
+                            @(confirmDelete == d.Nr ? "Klik igen for at slette" : "Slet udlevering")
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="resetbar">
+            <button class="danger" disabled="@(busy || Indexing || status.Count == 0)" @onclick="ResetAsync">
+                @(confirmReset ? "Klik igen for at slette alt" : "Nulstil hele sagen")
+            </button>
+            <span class="muted">
+                @(Indexing ? "Sletning er slået fra, mens der indekseres." : "Sletter alle udleveringer fra søgeindekset og statuslisten.")
+            </span>
+        </div>
+
+        @if (Config["GrafanaUrl"] is { Length: > 0 } grafana)
+        {
+            <div class="linkbar">Følg indekseringen i <a href="@grafana" target="_blank">Grafana</a>.</div>
+        }
+    }
+</main>
+
+@code {
+    private CatalogStore? catalog;
+    private DeliveryPublisher? publisher;
+    private Udleveringer? udleveringer;
+
+    private List<DeliveryStatus> status = new();
+    private QueueInfo? queue;
+    private bool busy;
+    private string? message;
+    private bool messageIsError;
+    private Timer? timer;
+    private int? confirmDelete;     // nummeret på den udlevering, der venter på bekræftelse
+    private bool confirmReset;
+
+    // Indekseres der lige nu? Så må intet slettes (workerne ville lægge mails tilbage)
+    private bool Indexing => status.Any(s => s.Pending > 0) || queue is { Waiting: > 0 };
+
+    protected override void OnInitialized()
+    {
+        // Findes kun i den skalerede udgave (SearchMode = shards)
+        catalog = Services.GetService<CatalogStore>();
+        publisher = Services.GetService<DeliveryPublisher>();
+        udleveringer = Services.GetService<Udleveringer>();
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // Opdatér status hvert 2. sekund, så man kan følge indekseringen live
+        if (firstRender && catalog is not null)
+            timer = new Timer(_ => InvokeAsync(RefreshAsync), null, TimeSpan.Zero, TimeSpan.FromSeconds(2));
+    }
+
+    private async Task RefreshAsync()
+    {
+        try { status = catalog!.GetStatus(); }
+        catch { status = new(); }
+        try { queue = await publisher!.GetQueueInfoAsync(); }
+        catch { queue = null; }
+        StateHasChanged();
+    }
+
+    private async Task DeliverAsync(Udleveringer.Definition d)
+    {
+        confirmDelete = null;
+        confirmReset = false;
+        busy = true;
+        message = $"Modtager {d.Name} …";
+        messageIsError = false;
+        try
+        {
+            var result = await Task.Run(() => publisher!.DeliverAsync(d.Name, udleveringer!.Folders(d)));
+            message = result.New > 0
+                ? $"{d.Name}: {result.New:N0} nye mails er lagt i køen og bliver nu indekseret."
+                : $"{d.Name}: alle {result.Found:N0} mails var allerede modtaget - intet nyt at indeksere.";
+        }
+        catch (Exception e)
+        {
+            message = $"Kunne ikke modtage {d.Name}: {e.Message}";
+            messageIsError = true;
+        }
+        finally
+        {
+            busy = false;
+            await RefreshAsync();
+        }
+    }
+
+    private async Task DeleteAsync(Udleveringer.Definition d)
+    {
+        confirmReset = false;
+        if (confirmDelete != d.Nr) { confirmDelete = d.Nr; return; }   // første klik: bed om bekræftelse
+
+        confirmDelete = null;
+        busy = true;
+        try
+        {
+            var count = await Task.Run(() => publisher!.DeleteDelivery(d.Name));
+            message = $"{d.Name} er slettet: {count:N0} mails er fjernet fra søgeindekset. " +
+                      "Søgeresultater kan være op til 30 s gamle (cache).";
+            messageIsError = false;
+        }
+        catch (Exception e)
+        {
+            message = $"Kunne ikke slette {d.Name}: {e.Message}";
+            messageIsError = true;
+        }
+        finally
+        {
+            busy = false;
+            await RefreshAsync();
+        }
+    }
+
+    private async Task ResetAsync()
+    {
+        confirmDelete = null;
+        if (!confirmReset) { confirmReset = true; return; }   // første klik: bed om bekræftelse
+
+        confirmReset = false;
+        busy = true;
+        try
+        {
+            await publisher!.ResetAllAsync();
+            message = "Hele sagen er nulstillet. Alle udleveringer kan modtages igen.";
+            messageIsError = false;
+        }
+        catch (Exception e)
+        {
+            message = $"Kunne ikke nulstille: {e.Message}";
+            messageIsError = true;
+        }
+        finally
+        {
+            busy = false;
+            await RefreshAsync();
+        }
+    }
+
+    public void Dispose() => timer?.Dispose();
+}

@@ -188,6 +188,27 @@ public class CatalogStore : IDisposable
         return cmd.ExecuteScalar() as string == Failed;
     }
 
+    /// <summary>Alle mails i en udlevering.</summary>
+    public List<string> PathsInDelivery(string delivery)
+    {
+        using var conn = _db.OpenConnection();
+        using var cmd = new NpgsqlCommand("SELECT path FROM delivery WHERE delivery = @d", conn);
+        cmd.Parameters.AddWithValue("d", delivery);
+        using var reader = cmd.ExecuteReader();
+        var result = new List<string>();
+        while (reader.Read()) result.Add(reader.GetString(0));
+        return result;
+    }
+
+    /// <summary>Fjerner en udlevering fra statuslisten.</summary>
+    public int DeleteDelivery(string delivery)
+    {
+        using var conn = _db.OpenConnection();
+        using var cmd = new NpgsqlCommand("DELETE FROM delivery WHERE delivery = @d", conn);
+        cmd.Parameters.AddWithValue("d", delivery);
+        return cmd.ExecuteNonQuery();
+    }
+
     public List<string> PendingPaths() =>
         Query("SELECT path FROM delivery WHERE status = 'afleveret'", r => r.GetString(0));
 

@@ -19,6 +19,8 @@ data:
   RABBITMQ_USER: search
   REDIS: redis:6379
   SearchMode: shards
+  # Link fra siden "Udleveringer" til Grafana (via: kubectl port-forward -n monitoring svc/kube-prometheus-stack-grafana 3001:80)
+  GrafanaUrl: "http://localhost:3001/d/soegemaskine-indeksering"
 ---
 apiVersion: v1
 kind: Secret

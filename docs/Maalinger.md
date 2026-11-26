@@ -34,20 +34,17 @@ Grafana-dashboardet under K1-målingen (efter): ![Grafana](maalinger/grafer/graf
 | ![K2 to indexere](maalinger/grafer/k2-parallel.png) | ![K3](maalinger/grafer/k3.png) |
 | ![B1 søgetid](maalinger/grafer/b1.png) | ![B1 forskellige svar](maalinger/grafer/b1-hits.png) |
 
-## Sådan køres målingerne
+## Sådan blev målingerne lavet
+
+Før-målingerne (K1, K2, K3, B1 på den oprindelige `indexer`) er lavet og ligger i `maalinger/resultater.csv`
+og graferne ovenfor. Den oprindelige `indexer` og dens måle-scripts er fjernet fra projektet, da systemet nu
+indekserer med køen og IndexWorker. Koden kan hentes fra git-historikken, fx:
 
 ```bash
-./scripts/maaling/deliver.sh reset          # start med en tom sag
-./scripts/maaling/deliver.sh 1              # første udlevering
-./scripts/maaling/k1-tid-til-soegbar.sh     # K1: tid til søgbar (+ hastighed til K2)
-./scripts/maaling/b1-soegning.sh            # B1: normal søgetid
-./scripts/maaling/b1-soegning.sh --med-indeksering   # B1: søgning under indeksering
-./scripts/maaling/k3-crash.sh 10            # K3: crash efter 10 s
-./scripts/maaling/k2-to-indexere.sh         # K2: to indexere samtidig
-./scripts/maaling/k1-tid-til-soegbar.sh     # genopbyg databasen efter K2/K3
-
-./scripts/maaling/deliver.sh 2 && ./scripts/maaling/k1-tid-til-soegbar.sh   # næste udlevering ...
+git show a323787:indexer/Crawler.cs
 ```
+
+Efter-målingerne køres med `k1-efter.sh`, `k2-efter-workers.sh` og `s5-soegning-shards.sh` (se længere nede).
 
 ---
 

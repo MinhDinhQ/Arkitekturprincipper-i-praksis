@@ -1,6 +1,5 @@
 ﻿using System.Diagnostics;
 using Indexing;
-using RabbitMQ.Client;
 
 // Intake: registrerer en udlevering i statuslisten og lægger én besked pr. NY mail i køen.
 // Selve indekseringen laves af IndexWorker - så mange som der er brug for.
@@ -33,15 +32,12 @@ switch (args[0])
         return 0;
 }
 
-await using var connection = await Queue.ConnectAsync("intake");
-// Publisher confirms: RabbitMQ bekræfter hver besked, så vi ved, at den er gemt i køen
-await using var channel = await connection.CreateChannelAsync(
-    new CreateChannelOptions(publisherConfirmationsEnabled: true, publisherConfirmationTrackingEnabled: true));
-await Queue.DeclareAsync(channel);
+// Aflevering og køen håndteres af DeliveryPublisher - samme kode som websidens side "Udleveringer"
+await using var publisher = new DeliveryPublisher(store);
 
 if (args[0] == "--reset")
 {
-    var purged = await channel.QueuePurgeAsync(Settings.IndexQueue) + await channel.QueuePurgeAsync(Queue.FailedQueue);
+    var purged = await publisher.PurgeAsync();
     store.Reset();
     foreach (var shard in shards) shard.Reset();
     Console.WriteLine($"Statusliste, shard-kort og {shards.Count} shards er tømt, og {purged} beskeder er fjernet fra køerne.");
@@ -51,7 +47,7 @@ if (args[0] == "--reset")
 if (args[0] == "--genoptag")
 {
     var pending = store.PendingPaths();
-    await PublishAsync(channel, pending);
+    await publisher.PublishAsync(pending);
     Console.WriteLine($"{pending.Count} mails, der ikke var færdige, er sendt til køen igen.");
     return 0;
 }
@@ -66,36 +62,12 @@ if (nameIndex >= 0)
     folders.RemoveRange(nameIndex, 2);
 }
 
-var files = folders
-    .SelectMany(dir => Directory.EnumerateFiles(dir, "*.txt", SearchOption.AllDirectories))
-    .Where(f => !Path.GetFileName(f).StartsWith("._"))   // macOS-metadata (fx fra tar), ikke mails
-    .Select(Path.GetFullPath)
-    .ToList();
-
 var watch = Stopwatch.StartNew();
-// 1. Registrér i statuslisten FØRST. Crasher Intake efter dette, kan --genoptag sende dem igen.
-var newFiles = store.RegisterDelivered(files, delivery);
-// 2. Læg de nye mails i køen - i tilfældig rækkefølge. Ellers ligger mailene person for person,
-//    og alle workers skriver til samme shard på samme tid (hotspot), mens de andre shards står stille.
-var shuffled = newFiles.ToArray();
-Random.Shared.Shuffle(shuffled);
-await PublishAsync(channel, shuffled);
-
-Console.WriteLine($"'{delivery}': {files.Count} mails fundet, {newFiles.Count} nye lagt i køen " +
-                  $"({files.Count - newFiles.Count} var afleveret tidligere) på {watch.Elapsed.TotalSeconds:F1} s.");
+var result = await publisher.DeliverAsync(delivery, folders);
+Console.WriteLine($"'{result.Name}': {result.Found} mails fundet, {result.New} nye lagt i køen " +
+                  $"({result.Found - result.New} var afleveret tidligere) på {watch.Elapsed.TotalSeconds:F1} s.");
 return 0;
 
-
-static async Task PublishAsync(IChannel channel, IReadOnlyList<string> paths)
-{
-    var props = new BasicProperties { Persistent = true, ContentType = "application/json" };
-    // Send i portioner og vent på RabbitMQ's bekræftelser for hver portion
-    foreach (var batch in paths.Chunk(500))
-    {
-        await Task.WhenAll(batch.Select(p => channel.BasicPublishAsync("", Settings.IndexQueue, mandatory: true,
-            basicProperties: props, body: new IndexFileMessage(p).ToBytes()).AsTask()));
-    }
-}
 
 static void PrintStatus(CatalogStore store)
 {

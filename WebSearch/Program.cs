@@ -22,6 +22,15 @@ else
 var cacheKind = string.IsNullOrEmpty(redis) ? "hukommelse" : "Redis";
 
 builder.Services.AddSingleton<SearchMetrics>();
+
+// Siden "Udleveringer": modtag mails fra websiden (samme kode som Intake). Kun i den skalerede udgave.
+if (searchMode == "shards")
+{
+    builder.Services.AddSingleton(_ => new Indexing.CatalogStore(Indexing.Settings.Catalog));
+    builder.Services.AddSingleton(sp => new Indexing.DeliveryPublisher(
+        sp.GetRequiredService<Indexing.CatalogStore>(), Indexing.Settings.Shards));
+    builder.Services.AddSingleton<Udleveringer>();
+}
 builder.Services.AddScoped<ISearchLogic>(sp =>
 {
     if (searchMode != "shards")
@@ -62,6 +71,16 @@ if (searchMode == "shards")
                 app.Logger.LogWarning("{Shard} svarer ikke endnu ({Error}) - prøver igen", shard.Name, e.Message);
                 Thread.Sleep(2000);
             }
+        }
+    }
+    // Katalog-databasen (statusliste) skal også have sine tabeller, før siden "Udleveringer" bruges
+    for (var attempt = 1; ; attempt++)
+    {
+        try { app.Services.GetRequiredService<Indexing.CatalogStore>().EnsureSchema(); break; }
+        catch (Exception e) when (attempt < 15)
+        {
+            app.Logger.LogWarning("Kataloget svarer ikke endnu ({Error}) - prøver igen", e.Message);
+            Thread.Sleep(2000);
         }
     }
     app.Logger.LogInformation("Søger i {Count} shards", Indexing.Settings.Shards.Count);

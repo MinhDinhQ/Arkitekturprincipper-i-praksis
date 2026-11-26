@@ -4,7 +4,7 @@
 # Brug:
 #   ./scripts/maaling/deliver.sh 1        # kopierer udlevering 1 ind i testsagen
 #   ./scripts/maaling/deliver.sh status   # viser hvad testsagen indeholder
-#   ./scripts/maaling/deliver.sh reset    # tømmer testsagen (og testdatabasen)
+#   ./scripts/maaling/deliver.sh reset    # tømmer testsagen
 #
 # Udleveringerne er mailbokse fra datasættet "large":
 #   1: allen-p, arnold-j                       (~7.900 mails)
@@ -21,12 +21,12 @@ case "${1:-}" in
   status)
     echo "Testsag: $SAG"
     for d in "$SAG"/*/; do [ -d "$d" ] && echo "  $(basename "$d"): $(find "$d" -name '*.txt' | wc -l | tr -d ' ') mails"; done
-    echo "I alt: $(mails_in_sag) mails · i testdatabasen: $(docs_in_db) dokumenter"
+    echo "I alt: $(mails_in_sag) mails"
     exit 0 ;;
   reset)
-    rm -rf "$SAG" "$TEST_DB"
+    rm -rf "$SAG"
     mkdir -p "$SAG"
-    echo "Testsagen og testdatabasen er tømt."
+    echo "Testsagen er tømt."
     exit 0 ;;
   *)
     sed -n '2,15p' "$0"; exit 1 ;;

@@ -133,6 +133,30 @@ public class ShardStore : IDisposable
         return (long)cmd.ExecuteScalar()!;
     }
 
+    /// <summary>
+    /// Sletter bestemte mails fra shard'en (dokument + forekomster). Ordene bliver stående -
+    /// de fylder lidt, men et ords id må aldrig ændre sig, mens søgningen cacher det.
+    /// </summary>
+    public int DeleteDocuments(IReadOnlyList<string> paths)
+    {
+        using var conn = _db.OpenConnection();
+        using var tx = conn.BeginTransaction();
+        using (var occ = new NpgsqlCommand(
+            "DELETE FROM occ WHERE docId IN (SELECT id FROM document WHERE url = ANY(@paths))", conn, tx))
+        {
+            occ.Parameters.AddWithValue("paths", paths.ToArray());
+            occ.ExecuteNonQuery();
+        }
+        int deleted;
+        using (var doc = new NpgsqlCommand("DELETE FROM document WHERE url = ANY(@paths)", conn, tx))
+        {
+            doc.Parameters.AddWithValue("paths", paths.ToArray());
+            deleted = doc.ExecuteNonQuery();
+        }
+        tx.Commit();
+        return deleted;
+    }
+
     /// <summary>Tømmer shard'en - kun til målinger.</summary>
     public void Reset()
     {

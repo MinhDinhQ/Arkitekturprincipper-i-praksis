@@ -1,29 +1,20 @@
 # Eksamensprojekt – E-discovery hos et advokatfirma
 
-Denne branch (`eksamen`) starter fra **underviserens oprindelige søgemaskine** – det er advokatfirmaets
-"nuværende system". Herfra skalerer vi trin for trin og dokumenterer hvert valg.
+Projektet startede fra **underviserens oprindelige søgemaskine** – advokatfirmaets "nuværende system" – og er
+derefter skaleret trin for trin. Hvert valg er begrundet med før-målingerne.
 
-> Ugeopgaverne (LoadBalancer, Blazor, shards, Docker, Kubernetes, UML) ligger på branchen `main`.
-> Brug dem som opslagsværk: `git switch main` – eller hent en enkelt fil: `git checkout main -- <sti>`.
+> Ugeopgaverne (LoadBalancer, Blazor, shards, Docker, Kubernetes, UML) ligger på branchen `ugeopgaver`.
 
 ## Udgangspunktet (før)
 
-| Komponent | Hvad den gør | Problem i casen |
+| Komponent | Hvad den gjorde | Problem i casen |
 |---|---|---|
-| `indexer` | Gennemlæser alle `.txt`-filer og bygger et omvendt indeks i én database | Sletter og genopbygger **alt** hver gang · kun én instans · ved crash ved ingen hvad der mangler |
-| `ConsoleSearch` | Søger direkte i databasen | Søgelogik og brugerflade i samme program |
-| `Shared` | `BEDocument` og stien til databasen | |
+| `indexer` | Gennemlæste alle `.txt`-filer og byggede et omvendt indeks i én database | Slettede og genopbyggede **alt** hver gang · kun én instans · ved crash vidste ingen, hvad der manglede |
+| `ConsoleSearch` | Søgte direkte i databasen | Søgelogik og brugerflade i samme program |
 
-Eneste ændring i forhold til underviserens kode: stierne i `Shared/Paths.cs` og `indexer/Config.cs`
-peger nu på vores data i stedet for underviserens maskine.
-
-## Kør det
-
-```bash
-# Kræver datasættet i ~/Desktop/seData copy/medium (ellers: export SEDATA=/sti/til/seData)
-dotnet run --project indexer          # vælg 1 (SQLite) -> Data/searchDBmedium.db
-dotnet run --project ConsoleSearch    # vælg 1, søg fx på: gas price
-```
+Før-systemet er målt (se `docs/Maalinger.md`), og resultaterne begrunder skaleringen. Den gamle `indexer`
+er derfor fjernet fra projektet og erstattet af `Intake` + kø + `IndexWorker`.
+Koden kan stadig ses i git-historikken: `git show a323787:indexer/Crawler.cs`.
 
 ## Plan: fra før til efter
 

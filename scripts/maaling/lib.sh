@@ -8,17 +8,13 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SEDATA_SRC="${SEDATA_SRC:-$HOME/Desktop/seData copy}"
 LARGE="$SEDATA_SRC/large"
 
-# Testsagen: indexeren læser $SAG_ROOT/medium (se indexer/Config.cs)
+# Testsagen: mailene, der afleveres til systemet
 SAG_ROOT="$ROOT/Data/sag"
 SAG="$SAG_ROOT/medium"
-
-# Testdatabasen - adskilt fra websidens Data/searchDBmedium.db
-TEST_DB="$ROOT/Data/sag-test.db"
 
 RESULTS="$ROOT/docs/maalinger/resultater.csv"
 LOGS="$ROOT/Data/logs"
 
-INDEXER_DLL="$ROOT/indexer/bin/Debug/net10.0/indexer.dll"
 SEARCH_DLL="$ROOT/ConsoleSearch/bin/Debug/net10.0/ConsoleSearch.dll"
 
 mkdir -p "$SAG" "$LOGS" "$(dirname "$RESULTS")"
@@ -36,17 +32,6 @@ now() { perl -MTime::HiRes=time -e 'printf "%.3f", time'; }
 
 # Antal mails (.txt) i testsagen
 mails_in_sag() { find "$SAG" -name '*.txt' -type f | wc -l | tr -d ' '; }
-
-# Antal dokumenter i testdatabasen (0 hvis den ikke findes)
-docs_in_db() {
-  [ -f "$TEST_DB" ] || { echo 0; return; }
-  sqlite3 "$TEST_DB" "select count(*) from document" 2>/dev/null || echo 0
-}
-
-# Kør indexeren mod testsagen (vælger SQLite automatisk)
-run_indexer() {
-  echo 1 | SEDATA="$SAG_ROOT" SQLITE_DATABASE="$TEST_DB" dotnet "$INDEXER_DLL"
-}
 
 # log_result <test> <maaling> <vaerdi> <enhed> [note]
 log_result() {

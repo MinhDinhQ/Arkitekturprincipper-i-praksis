@@ -47,7 +47,9 @@ h1:focus { outline: none; }
 .brand-name { font-family: var(--serif); font-size: 19px; letter-spacing: .3px; }
 .brand-sub { color: #c9cfdb; font-family: var(--sans); font-size: 13px; margin-left: 4px; text-transform: uppercase; letter-spacing: 1.5px; }
 .topnav { display: flex; gap: 22px; font-size: 14px; color: #c9cfdb; }
-.topnav .active { color: #fff; border-bottom: 2px solid var(--gold); padding-bottom: 4px; }
+.topnav a { color: #c9cfdb; text-decoration: none; padding-bottom: 4px; border-bottom: 2px solid transparent; }
+.topnav a:hover { color: #fff; }
+.topnav a.active { color: #fff; border-bottom-color: var(--gold); }
 
 /* Side */
 .page { max-width: 1240px; margin: 0 auto; padding: 24px; }
@@ -157,9 +159,38 @@ mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 2
 @media (max-width: 860px) {
     .layout.with-detail { grid-template-columns: 1fr; }
     .detail { position: static; max-height: none; }
-    .topnav { display: none; }
+    .topnav { gap: 14px; }
 }
 
 /* Fra skabelonen */
 .blazor-error-boundary { background: #b32121; padding: 1rem; color: white; }
 .blazor-error-boundary::after { content: "Der opstod en fejl." }
+
+/* Udleveringer */
+.deliveries { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.delivery { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.delivery h3 { font-family: var(--serif); font-weight: normal; color: var(--navy); margin: 0; font-size: 18px; }
+.delivery .who { font-size: 13px; color: var(--muted); }
+.delivery .count { font-size: 14px; }
+.delivery button { margin-top: auto; padding: 9px 14px; background: var(--navy); color: #fff; border: 0; border-radius: 6px; font-size: 14px; cursor: pointer; }
+.delivery button:hover { background: var(--navy-2); }
+.delivery button:disabled { opacity: .5; cursor: default; }
+.state { font-size: 13px; font-weight: 600; }
+.state.idle { color: var(--muted); }
+.state.busy { color: #9a6b1f; }
+.state.done { color: #1f7a3a; }
+.progress { height: 6px; background: #ece7dc; border-radius: 3px; overflow: hidden; }
+.progress span { display: block; height: 100%; background: var(--gold); transition: width .4s; }
+.queue { display: flex; flex-wrap: wrap; gap: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; font-size: 14px; margin-bottom: 14px; }
+.queue strong { font-variant-numeric: tabular-nums; }
+.notice.warn { background: #fdf3e1; color: #7a5310; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; }
+.notice.ok { background: #e8f4ec; color: #1f5c32; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; }
+.linkbar { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.linkbar a { color: #0b57d0; }
+
+.delivery button.danger, .resetbar button.danger { background: #fff; color: #9b2c2c; border: 1px solid #e3b5b5; }
+.delivery button.danger:hover, .resetbar button.danger:hover { background: #fbeaea; }
+.delivery button + button { margin-top: 0; }
+.resetbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 10px; font-size: 13px; }
+.resetbar button { padding: 8px 14px; border-radius: 6px; font-size: 14px; cursor: pointer; }
+.resetbar button:disabled, .delivery button.danger:disabled { opacity: .5; cursor: default; }
