@@ -7,6 +7,23 @@
 #   RabbitMQ (køer):         http://localhost:15673    (search / search)
 #
 # Andre porte end standard for Postgres/RabbitMQ, så de ikke støder sammen med lokale installationer.
+#
+# Flere eller færre workers (X-skalering):  docker compose up -d --scale indexworker=8
+
+# Forbindelser, som både websiden og workers bruger. Inde i Docker hedder databaserne
+# postgres og shard-1/2/3 (ikke localhost).
+x-forbindelser: &forbindelser
+  SHARDS: "Host=shard-1;Port=5432;Username=search;Password=search;Database=search|Host=shard-2;Port=5432;Username=search;Password=search;Database=search|Host=shard-3;Port=5432;Username=search;Password=search;Database=search"
+  CATALOG: "Host=postgres;Port=5432;Username=search;Password=search;Database=search"
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: "5672"
+
+x-afhaengigheder: &afhaengigheder
+  postgres: { condition: service_healthy }
+  rabbitmq: { condition: service_healthy }
+  shard-1: { condition: service_healthy }
+  shard-2: { condition: service_healthy }
+  shard-3: { condition: service_healthy }
 
 services:
   postgres:
@@ -95,13 +112,9 @@ services:
       context: .
       dockerfile: WebSearch/Dockerfile
     environment:
+      <<: *forbindelser
       SearchMode: shards
-      # Inde i Docker hedder databaserne shard-1/2/3 (ikke localhost)
-      SHARDS: "Host=shard-1;Port=5432;Username=search;Password=search;Database=search|Host=shard-2;Port=5432;Username=search;Password=search;Database=search|Host=shard-3;Port=5432;Username=search;Password=search;Database=search"
-      # Siden "Udleveringer": statuslisten (katalog), køen og hvor mailene ligger
-      CATALOG: "Host=postgres;Port=5432;Username=search;Password=search;Database=search"
-      RABBITMQ_HOST: rabbitmq
-      RABBITMQ_PORT: "5672"
+      # Siden "Udleveringer": hvor mailene ligger
       MAIL_ROOT: "${PWD}/Data/sag/medium"
       GrafanaUrl: "http://localhost:3000/d/soegemaskine-indeksering"
     ports:
@@ -110,12 +123,25 @@ services:
       # Websiden læser selve mailene for at vise emne og tekst. Stierne i databasen er stier på
       # værtsmaskinen, så Data-mappen monteres under SAMME sti (kør docker compose fra repo-roden).
       - "${PWD}/Data:${PWD}/Data:ro"
-    depends_on:
-      postgres: { condition: service_healthy }
-      rabbitmq: { condition: service_healthy }
-      shard-1: { condition: service_healthy }
-      shard-2: { condition: service_healthy }
-      shard-3: { condition: service_healthy }
+    depends_on: *afhaengigheder
+    restart: unless-stopped
+
+  # ---------------- Indeksering: workers, der henter mails fra køen ----------------
+  # 4 ens kopier (X-skalering). De konkurrerer om beskederne i køen (competing consumers).
+  # Ingen porte udadtil - Prometheus finder dem selv via Dockers DNS (se monitoring/prometheus.yml).
+  indexworker:
+    build:
+      context: .
+      dockerfile: IndexWorker/Dockerfile
+    deploy:
+      replicas: 4
+    environment:
+      <<: *forbindelser
+      LOKI_URL: http://loki:3100
+    volumes:
+      # Mailene læses fra de stier, der står i køen - samme sti som på værtsmaskinen
+      - "${PWD}/Data:${PWD}/Data:ro"
+    depends_on: *afhaengigheder
     restart: unless-stopped
 
   # ---------------- Overvågning ----------------

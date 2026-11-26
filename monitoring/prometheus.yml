@@ -3,9 +3,17 @@ global:
   scrape_interval: 5s
 
 scrape_configs:
-  # IndexWorkers kører på værtsmaskinen (dotnet run). Navnet wN giver porten 9100+N.
-  # Workers, der ikke kører, vises bare som "down".
+  # IndexWorkers (dashboardet forventer job="indexworker") - to slags:
+  #  1. i docker-compose: Dockers DNS giver én adresse pr. kopi, så nye kopier
+  #     (docker compose up --scale indexworker=8) kommer automatisk med
+  #  2. startet på værtsmaskinen (dotnet run, fx af måle-scriptene): navnet wN giver porten 9100+N.
+  #     Workers, der ikke kører, vises bare som "down".
   - job_name: indexworker
+    dns_sd_configs:
+      - names: ["indexworker"]
+        type: A
+        port: 9101
+        refresh_interval: 10s
     static_configs:
       - targets:
           - host.docker.internal:9101

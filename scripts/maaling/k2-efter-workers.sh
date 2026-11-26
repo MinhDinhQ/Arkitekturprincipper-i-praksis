@@ -54,6 +54,7 @@ while :; do
 done
 END=$(now)
 pkill -f "IndexWorker.dll" 2>/dev/null || true
+stop_compose_workers
 
 SECS=$(calc "$END - $START" 1)
 RATE=$(calc "$DONE / ($END - $START)" 0)

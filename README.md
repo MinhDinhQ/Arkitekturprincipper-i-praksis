@@ -145,8 +145,9 @@ docker compose down        # stop - BEHOLDER data
 docker compose down -v     # stop og SLET alle databaser og køer (kør opsaetning.sh igen bagefter)
 ```
 
-- Indekseringen sker **ikke** af sig selv ved `docker compose up` – Intake og IndexWorker kører uden for Docker.
-  Er websiden tom, så kør `./scripts/opsaetning.sh` (det springer allerede indekserede mails over).
+- `docker compose up` starter også **4 IndexWorkers**, så mails, der afleveres på siden *Udleveringer*,
+  bliver indekseret med det samme. Flere workers: `docker compose up -d --scale indexworker=8`.
+- Er websiden tom, så kør `./scripts/opsaetning.sh` (det springer allerede indekserede mails over).
 - Websiden læser selve mailene fra disk. Stierne i databasen er stier på værtsmaskinen, så `Data`-mappen monteres
   under samme sti (`${PWD}/Data`). Kør derfor `docker compose` fra repo-roden.
 

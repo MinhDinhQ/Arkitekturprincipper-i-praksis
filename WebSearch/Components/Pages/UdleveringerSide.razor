@@ -48,7 +48,7 @@
 
         @if (queue is { Waiting: > 0, Consumers: 0 })
         {
-            <div class="notice warn">Der ligger mails i køen, men ingen workers lytter. Start en IndexWorker (<code>dotnet run --project IndexWorker -- w1</code>).</div>
+            <div class="notice warn">Der ligger mails i køen, men ingen workers lytter. Start workers med <code>docker compose up -d</code> (Kubernetes: <code>kubectl scale deploy/indexworker -n soegemaskine --replicas=4</code>).</div>
         }
 
         <div class="deliveries">

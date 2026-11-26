@@ -20,6 +20,15 @@ SEARCH_DLL="$ROOT/ConsoleSearch/bin/Debug/net10.0/ConsoleSearch.dll"
 mkdir -p "$SAG" "$LOGS" "$(dirname "$RESULTS")"
 [ -f "$RESULTS" ] || echo "tidspunkt;test;maaling;vaerdi;enhed;mails_i_sagen;note" > "$RESULTS"
 
+# Workers i docker-compose ville tage mails fra køen og forfalske målingen (antal workers).
+# Måle-scriptene starter selv det antal workers, der skal måles - så compose' workers stoppes.
+stop_compose_workers() {
+  if [ -n "$(docker compose -f "$ROOT/docker-compose.yml" ps -q indexworker 2>/dev/null)" ]; then
+    echo "Stopper docker-compose' workers under målingen (start dem igen: docker compose up -d)"
+    docker compose -f "$ROOT/docker-compose.yml" stop indexworker > /dev/null 2>&1
+  fi
+}
+
 # Byg én gang, så byggetiden ikke kommer med i målingerne
 build() {
   echo "Bygger løsningen ..."

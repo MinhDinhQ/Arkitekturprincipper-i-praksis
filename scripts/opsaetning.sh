@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Gør systemet klar på en ny maskine (eller efter "docker compose down -v"):
 #   1. Kopierer udlevering 1-4 fra "seData copy/large" ind i Data/sag
-#   2. Starter Docker (databaser, kø, overvågning og websiden)
-#   3. Indekserer alle mails med 4 workers
+#   2. Starter Docker (databaser, kø, workers, overvågning og websiden)
+#   3. Afleverer alle mails - workers i Docker indekserer dem
 #
 # Brug (fra repo-roden):   ./scripts/opsaetning.sh
 # Ligger datasættet et andet sted:   SEDATA_SRC="/sti/til/seData copy" ./scripts/opsaetning.sh
@@ -12,7 +12,6 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 export SEDATA_SRC="${SEDATA_SRC:-$HOME/Desktop/seData copy}"
-WORKERS="${WORKERS:-4}"
 
 echo "== 1/4 Tjekker forudsætninger"
 command -v dotnet >/dev/null || { echo "Mangler .NET SDK (dotnet)"; exit 1; }
@@ -29,16 +28,9 @@ for n in 1 2 3 4; do ./scripts/maaling/deliver.sh "$n" | tail -1; done
 echo "== 3/4 Starter Docker (første gang tager det et par minutter)"
 docker compose up -d --build --wait
 
-echo "== 4/4 Indekserer med $WORKERS workers"
-dotnet build SearchSystem.sln -v q -nologo > /dev/null
+echo "== 4/4 Afleverer udleveringerne - $(docker compose ps -q indexworker | wc -l | tr -d ' ') workers i Docker indekserer dem"
+dotnet build Intake/Intake.csproj -v q -nologo > /dev/null
 INTAKE="dotnet Intake/bin/Debug/net10.0/Intake.dll"
-mkdir -p Data/logs
-PIDS=()
-for i in $(seq 1 "$WORKERS"); do
-  dotnet IndexWorker/bin/Debug/net10.0/IndexWorker.dll "w$i" > "Data/logs/opsaetning-w$i.log" 2>&1 &
-  PIDS+=($!)
-done
-trap 'kill "${PIDS[@]}" 2>/dev/null || true' EXIT
 
 S=Data/sag/medium
 $INTAKE --udlevering "Udlevering 1" "$S/allen-p" "$S/arnold-j"

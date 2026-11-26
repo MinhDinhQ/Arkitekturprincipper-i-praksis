@@ -56,6 +56,7 @@ done
 # Vent på Prometheus' sidste hentning (hvert 5. s), så tællerne i Grafana kommer helt med
 sleep 6
 pkill -f "IndexWorker.dll" 2>/dev/null || true
+stop_compose_workers
 
 echo
 $INTAKE --status | tee "$LOGS/k1e-$TS-status.txt"

@@ -14,7 +14,10 @@ using OpenTelemetry.Resources;
 
 var name = args.FirstOrDefault()
            ?? Environment.GetEnvironmentVariable("WORKER_NAME")
-           ?? $"worker-{Environment.ProcessId}";
+           // I en container (docker-compose) er proces-id'et altid 1 - brug containerens navn i stedet
+           ?? (Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER") == "true"
+               ? $"worker-{Environment.MachineName}"
+               : $"worker-{Environment.ProcessId}");
 var port = int.TryParse(Environment.GetEnvironmentVariable("METRICS_PORT"), out var p) ? p : DefaultPort(name);
 
 // Bruges af NLog.config (labels i Loki og Loki-adressen)
