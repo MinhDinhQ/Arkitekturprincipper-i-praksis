@@ -1,0 +1,259 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1580 1110" width="1580" height="1110" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <style>
+    .st { font-size: 13px; fill: #5b6475; }
+    .nm { font-size: 17px; font-weight: 700; fill: #1b2230; }
+    .dt { font-size: 13px; fill: #2d3443; }
+    .sm { font-size: 12px; fill: #5b6475; }
+    .chip { font-size: 12px; fill: #3d4656; font-family: 'JetBrains Mono', Menlo, Consolas, monospace; }
+    .lbl { font-size: 13px; font-weight: 600; }
+    .g { fill: #2f7d4f; } .b { fill: #2c5fa8; } .r { fill: #b23a2e; } .k { fill: #1b2230; } .gr { fill: #5b6475; }
+    .eg { stroke: #2f7d4f; } .eb { stroke: #2c5fa8; } .er { stroke: #b23a2e; } .ek { stroke: #1b2230; } .egr { stroke: #7b8494; }
+    .e { fill: none; stroke-width: 2.2; }
+    .halo { paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+  </style>
+  <defs>
+    <marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b2230"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f7d4f"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c5fa8"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b23a2e"/></marker>
+    <marker id="agr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7b8494"/></marker>
+    <!-- UML artifact icon: document with folded corner -->
+    <symbol id="art" viewBox="0 0 12 14"><path d="M1,1 H8 L11,4 V13 H1 Z M8,1 V4 H11" fill="#ffffff" stroke="#3d4656" stroke-width="1.2"/></symbol>
+  </defs>
+
+  <rect width="1580" height="1110" fill="#ffffff"/>
+
+  <!-- ===== Title ===== -->
+  <text x="40" y="62" style="font-size:22px;font-weight:700;fill:#1b2230">Deployment-</text>
+  <text x="40" y="88" style="font-size:22px;font-weight:700;fill:#1b2230">diagram</text>
+  <text x="40" y="114" class="dt">Søgemaskinen efter skalering</text>
+  <text x="40" y="134" class="sm">Kubernetes · minikube</text>
+
+  <!-- ===== Advokatens PC ===== -->
+  <g>
+    <polygon points="300,40 312,28 672,28 660,40" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.5"/>
+    <polygon points="660,40 672,28 672,138 660,150" fill="#d9dce1" stroke="#6b7280" stroke-width="1.5"/>
+    <rect x="300" y="40" width="360" height="110" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+    <text x="480" y="64" text-anchor="middle" class="st">«device»</text>
+    <text x="480" y="85" text-anchor="middle" class="nm">Advokatens PC</text>
+    <rect x="330" y="98" width="300" height="40" rx="6" fill="#ffffff" stroke="#6b7280"/>
+    <text x="480" y="114" text-anchor="middle" class="sm">«executionEnvironment» browser</text>
+    <text x="480" y="131" text-anchor="middle" class="dt">Blazor-siden: søg · udleveringer</text>
+  </g>
+
+  <!-- ===== Udviklerens PC ===== -->
+  <g>
+    <polygon points="960,40 972,28 1492,28 1480,40" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.5"/>
+    <polygon points="1480,40 1492,28 1492,138 1480,150" fill="#d9dce1" stroke="#6b7280" stroke-width="1.5"/>
+    <rect x="960" y="40" width="520" height="110" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+    <text x="1220" y="64" text-anchor="middle" class="st">«device»</text>
+    <text x="1220" y="85" text-anchor="middle" class="nm">Udviklerens PC (drift)</text>
+    <text x="1220" y="108" text-anchor="middle" class="dt">deploy.sh · aflever.sh · kubectl · helm</text>
+    <text x="1220" y="128" text-anchor="middle" class="sm">docker build → images search-web / -intake / -indexworker :1.0</text>
+  </g>
+
+  <!-- ===== minikube node ===== -->
+  <polygon points="40,210 52,198 1552,198 1540,210" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.5"/>
+  <polygon points="1540,210 1552,198 1552,1018 1540,1030" fill="#d9dce1" stroke="#6b7280" stroke-width="1.5"/>
+  <rect x="40" y="210" width="1500" height="820" fill="#f6f7f9" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="60" y="236" style="font-size:16px;font-weight:700;fill:#1b2230">«device» minikube-node</text>
+  <text x="262" y="236" class="sm">6 CPU · 6 GB RAM</text>
+
+  <!-- namespace soegemaskine -->
+  <rect x="70" y="250" width="1110" height="750" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="90" y="276" style="font-size:14px;font-weight:700;fill:#3d4656">«namespace» soegemaskine</text>
+
+  <!-- namespace monitoring -->
+  <rect x="1210" y="250" width="310" height="750" rx="12" fill="#fbfbfc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="1230" y="276" style="font-size:14px;font-weight:700;fill:#3d4656">«namespace» monitoring</text>
+
+  <!-- ===== Row 1 ===== -->
+  <!-- websearch x3 -->
+  <rect x="338" y="292" width="300" height="140" rx="8" fill="#e8f3ec" stroke="#2f7d4f" stroke-width="1.2"/>
+  <rect x="334" y="296" width="300" height="140" rx="8" fill="#e8f3ec" stroke="#2f7d4f" stroke-width="1.2"/>
+  <rect x="330" y="300" width="300" height="140" rx="8" fill="#e8f3ec" stroke="#2f7d4f" stroke-width="1.8"/>
+  <text x="480" y="324" text-anchor="middle" class="st">«deployment»</text>
+  <text x="480" y="345" text-anchor="middle" class="nm">websearch × 3</text>
+  <text x="480" y="367" text-anchor="middle" class="dt">Blazor Server: søgning + Udleveringer</text>
+  <text x="480" y="387" text-anchor="middle" class="dt">readiness /health · /metrics</text>
+  <rect x="340" y="406" width="280" height="24" rx="4" fill="#ffffff"/>
+  <use href="#art" x="350" y="411" width="12" height="14"/><text x="370" y="422" class="chip">search-web:1.0</text>
+
+  <!-- service lollipop -->
+  <line x1="480" y1="300" x2="480" y2="288" stroke="#1b2230" stroke-width="1.5"/>
+  <circle cx="480" cy="282" r="6" fill="#ffffff" stroke="#1b2230" stroke-width="1.8"/>
+  <text x="494" y="287" class="sm">Service · NodePort :8080 · sticky (ClientIP)</text>
+
+  <!-- intake -->
+  <rect x="690" y="300" width="210" height="140" rx="8" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.8"/>
+  <text x="795" y="324" text-anchor="middle" class="st">«deployment»</text>
+  <text x="795" y="345" text-anchor="middle" class="nm">intake × 1</text>
+  <text x="795" y="367" text-anchor="middle" class="dt">værktøjs-pod (kubectl exec)</text>
+  <text x="795" y="387" text-anchor="middle" class="dt">afleverer mails til køen</text>
+  <rect x="700" y="406" width="190" height="24" rx="4" fill="#ffffff"/>
+  <use href="#art" x="710" y="411" width="12" height="14"/><text x="730" y="422" class="chip">search-intake:1.0</text>
+
+  <!-- genoptag cronjob -->
+  <rect x="940" y="300" width="210" height="140" rx="8" fill="#fbecea" stroke="#b23a2e" stroke-width="1.8"/>
+  <text x="1045" y="324" text-anchor="middle" class="st">«cronjob»</text>
+  <text x="1045" y="345" text-anchor="middle" class="nm">genoptag</text>
+  <text x="1045" y="367" text-anchor="middle" class="dt">hvert 2. min (*/2 * * * *)</text>
+  <text x="1045" y="387" text-anchor="middle" class="dt">sender fastlåste mails igen</text>
+  <rect x="950" y="406" width="190" height="24" rx="4" fill="#ffffff"/>
+  <use href="#art" x="960" y="411" width="12" height="14"/><text x="980" y="422" class="chip">search-intake:1.0</text>
+
+  <!-- ===== Row 2 ===== -->
+  <!-- redis -->
+  <rect x="100" y="540" width="180" height="140" rx="8" fill="#e8f3ec" stroke="#2f7d4f" stroke-width="1.8"/>
+  <text x="190" y="564" text-anchor="middle" class="st">«deployment»</text>
+  <text x="190" y="585" text-anchor="middle" class="nm">redis</text>
+  <text x="190" y="607" text-anchor="middle" class="dt">fælles resultat-cache</text>
+  <text x="190" y="627" text-anchor="middle" class="dt">128 MB · LRU</text>
+  <rect x="110" y="646" width="160" height="24" rx="4" fill="#ffffff"/>
+  <use href="#art" x="120" y="651" width="12" height="14"/><text x="140" y="662" class="chip">redis:7-alpine</text>
+
+  <!-- rabbitmq -->
+  <rect x="640" y="540" width="240" height="140" rx="8" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.8"/>
+  <text x="760" y="564" text-anchor="middle" class="st">«deployment»</text>
+  <text x="760" y="585" text-anchor="middle" class="nm">rabbitmq</text>
+  <text x="760" y="607" text-anchor="middle" class="dt">kø: index-files</text>
+  <text x="760" y="627" text-anchor="middle" class="dt">fejl-kø: index-files.fejlet</text>
+  <rect x="650" y="646" width="220" height="24" rx="4" fill="#ffffff"/>
+  <use href="#art" x="660" y="651" width="12" height="14"/><text x="680" y="662" class="chip">rabbitmq:4 · emptyDir</text>
+
+  <!-- indexworker x4 -->
+  <rect x="952" y="528" width="210" height="140" rx="8" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.2"/>
+  <rect x="948" y="532" width="210" height="140" rx="8" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.2"/>
+  <rect x="944" y="536" width="210" height="140" rx="8" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.2"/>
+  <rect x="940" y="540" width="210" height="140" rx="8" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.8"/>
+  <text x="1045" y="564" text-anchor="middle" class="st">«deployment»</text>
+  <text x="1045" y="585" text-anchor="middle" class="nm">indexworker × 4</text>
+  <text x="1045" y="607" text-anchor="middle" class="dt">tilstandsløs · X-skalering</text>
+  <text x="1045" y="627" text-anchor="middle" class="dt">:9101 /metrics · /health</text>
+  <rect x="950" y="646" width="190" height="24" rx="4" fill="#ffffff"/>
+  <use href="#art" x="960" y="651" width="12" height="14"/><text x="980" y="662" class="chip">search-indexworker:1.0</text>
+
+  <!-- ===== Row 3: data ===== -->
+  <!-- shard statefulset -->
+  <rect x="100" y="770" width="420" height="190" rx="8" fill="#fdf8ea" stroke="#b07d12" stroke-width="1.8"/>
+  <text x="310" y="794" text-anchor="middle" class="st">«statefulset» + headless Service</text>
+  <text x="310" y="815" text-anchor="middle" class="nm">shard × 3 · Z-skalering</text>
+  <g id="cyl">
+    <path d="M115,845 v78 a55,10 0 0 0 110,0 v-78" fill="#fff3d1" stroke="#b07d12" stroke-width="1.5"/>
+    <ellipse cx="170" cy="845" rx="55" ry="10" fill="#fffaf0" stroke="#b07d12" stroke-width="1.5"/>
+  </g>
+  <use href="#cyl" x="140"/>
+  <use href="#cyl" x="280"/>
+  <text x="170" y="880" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#1b2230">shard-0</text>
+  <text x="310" y="880" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#1b2230">shard-1</text>
+  <text x="450" y="880" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#1b2230">shard-2</text>
+  <text x="170" y="900" text-anchor="middle" class="sm">PVC 2 Gi</text>
+  <text x="310" y="900" text-anchor="middle" class="sm">PVC 2 Gi</text>
+  <text x="450" y="900" text-anchor="middle" class="sm">PVC 2 Gi</text>
+  <text x="170" y="916" text-anchor="middle" class="sm">postgres:17</text>
+  <text x="310" y="916" text-anchor="middle" class="sm">postgres:17</text>
+  <text x="450" y="916" text-anchor="middle" class="sm">postgres:17</text>
+
+  <!-- katalog -->
+  <path d="M560,785 v160 a110,12 0 0 0 220,0 v-160" fill="#fff3d1" stroke="#b07d12" stroke-width="1.8"/>
+  <ellipse cx="670" cy="785" rx="110" ry="12" fill="#fffaf0" stroke="#b07d12" stroke-width="1.8"/>
+  <text x="670" y="822" text-anchor="middle" class="st">«statefulset»</text>
+  <text x="670" y="843" text-anchor="middle" class="nm">katalog</text>
+  <text x="670" y="865" text-anchor="middle" class="dt">statusliste + shard-kort</text>
+  <text x="670" y="885" text-anchor="middle" class="sm">PVC 1 Gi · postgres:17</text>
+
+  <!-- hostPath -->
+  <path d="M880,770 h95 l12,14 h163 v176 h-270 z" fill="#fdf8ea" stroke="#b07d12" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <text x="1015" y="812" text-anchor="middle" class="st">«hostPath» på noden</text>
+  <text x="1015" y="834" text-anchor="middle" class="nm">/data/sag</text>
+  <text x="1015" y="856" text-anchor="middle" class="dt">mails (.txt) pr. udlevering</text>
+  <text x="1015" y="878" text-anchor="middle" class="sm">mountes read-only i</text>
+  <text x="1015" y="895" text-anchor="middle" class="sm">websearch · intake · indexworker</text>
+
+  <text x="90" y="986" class="sm">ConfigMap soegemaskine-config + Secret soegemaskine-secrets → miljøvariabler i alle pods</text>
+
+  <!-- ===== Monitoring ===== -->
+  <rect x="1240" y="300" width="250" height="140" rx="8" fill="#eef0f4" stroke="#5b6475" stroke-width="1.8"/>
+  <text x="1365" y="324" text-anchor="middle" class="st">«deployment»</text>
+  <text x="1365" y="345" text-anchor="middle" class="nm">Grafana</text>
+  <text x="1365" y="367" text-anchor="middle" class="dt">dashboard: Indeksering</text>
+  <text x="1365" y="387" text-anchor="middle" class="sm">kilder: Prometheus · Loki · katalog</text>
+  <rect x="1250" y="406" width="230" height="24" rx="4" fill="#ffffff"/>
+  <text x="1262" y="422" class="chip">helm: kube-prometheus-stack</text>
+
+  <rect x="1240" y="500" width="250" height="140" rx="8" fill="#eef0f4" stroke="#5b6475" stroke-width="1.8"/>
+  <text x="1365" y="524" text-anchor="middle" class="st">«statefulset»</text>
+  <text x="1365" y="545" text-anchor="middle" class="nm">Prometheus</text>
+  <text x="1365" y="567" text-anchor="middle" class="dt">3 ServiceMonitors · hvert 5 s</text>
+  <text x="1365" y="587" text-anchor="middle" class="sm">web · indexworker · rabbitmq</text>
+  <rect x="1250" y="606" width="230" height="24" rx="4" fill="#ffffff"/>
+  <text x="1262" y="622" class="chip">helm: kube-prometheus-stack</text>
+
+  <rect x="1240" y="720" width="250" height="120" rx="8" fill="#eef0f4" stroke="#5b6475" stroke-width="1.8"/>
+  <text x="1365" y="744" text-anchor="middle" class="st">«statefulset»</text>
+  <text x="1365" y="765" text-anchor="middle" class="nm">Loki</text>
+  <text x="1365" y="787" text-anchor="middle" class="dt">logs fra workers</text>
+  <rect x="1250" y="806" width="230" height="24" rx="4" fill="#ffffff"/>
+  <text x="1262" y="822" class="chip">helm: loki-stack</text>
+
+  <!-- ===== Edges ===== -->
+  <!-- browser -> websearch -->
+  <path class="e ek" d="M480,150 V274" marker-end="url(#ak)"/>
+  <text x="490" y="186" class="lbl k">HTTP + WebSocket (SignalR)</text>
+
+  <!-- dev -> intake (kubectl exec) -->
+  <path class="e ek" d="M1060,150 V266 H860 V298" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#ak)"/>
+  <text x="1070" y="186" class="lbl k">kubectl exec → intake</text>
+  <!-- dev -> grafana (port-forward) -->
+  <path class="e ek" d="M1440,150 V298" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#ak)"/>
+  <text x="1432" y="186" text-anchor="end" class="lbl k">port-forward :3001</text>
+
+  <!-- search flow (green) -->
+  <path class="e eg" d="M330,400 H190 V538" marker-end="url(#ag)"/>
+  <text x="200" y="490" class="lbl g">cache :6379</text>
+  <path class="e eg" d="M400,440 V768" marker-end="url(#ag)"/>
+  <text x="392" y="722" text-anchor="end" class="lbl g">SQL :5432 · alle shards</text>
+  <text x="392" y="740" text-anchor="end" class="lbl g">parallelt, flettes</text>
+  <path class="e eg" d="M590,440 V775" marker-end="url(#ag)"/>
+  <text x="598" y="760" class="lbl g halo">SQL: status</text>
+
+  <!-- indexing flow (blue) -->
+  <path class="e eb" d="M615,440 V490 H690 V538" marker-end="url(#ab)"/>
+  <text x="624" y="482" class="lbl b">AMQP: aflever</text>
+  <path class="e eb" d="M795,440 V538" marker-end="url(#ab)"/>
+  <text x="803" y="476" class="lbl b">AMQP :5672</text>
+  <path class="e eb" d="M880,610 H938" marker-end="url(#ab)"/>
+  <text x="884" y="600" class="lbl b">AMQP</text>
+  <path class="e eb" d="M975,680 V710 H460 V768" marker-end="url(#ab)"/>
+  <text x="640" y="703" class="lbl b">SQL: mail → personens shard</text>
+  <path class="e eb" d="M1015,680 V735 H740 V775" marker-end="url(#ab)"/>
+  <text x="770" y="729" class="lbl b">SQL: statusliste</text>
+  <path class="e eb" d="M1100,680 V768" marker-end="url(#ab)"/>
+  <text x="1108" y="728" class="lbl b">læser</text>
+
+  <!-- recovery (red) -->
+  <path class="e er" d="M975,440 V505 H845 V538" stroke-dasharray="7 5" marker-end="url(#ar)"/>
+  <text x="884" y="524" class="lbl r">send igen</text>
+
+  <!-- monitoring (grey) -->
+  <path class="e egr" d="M1238,580 H1162" stroke-dasharray="7 5" marker-end="url(#agr)"/>
+  <text x="1166" y="572" class="lbl gr halo">scrape</text>
+  <path class="e egr" d="M1150,660 H1195 V780 H1238" stroke-dasharray="7 5" marker-end="url(#agr)"/>
+  <text x="1203" y="704" class="lbl gr halo">logs</text>
+  <path class="e egr" d="M1365,440 V498" stroke-dasharray="7 5" marker-end="url(#agr)"/>
+  <text x="1373" y="474" class="lbl gr">PromQL</text>
+  <path class="e egr" d="M1490,400 H1506 V780 H1492" stroke-dasharray="7 5" marker-end="url(#agr)"/>
+
+  <!-- ===== Legend ===== -->
+  <g transform="translate(40,1062)">
+    <line x1="0" y1="0" x2="34" y2="0" class="e ek"/><text x="42" y="5" class="dt">brugeradgang</text>
+    <line x1="160" y1="0" x2="194" y2="0" class="e eg"/><text x="202" y="5" class="dt">søgning</text>
+    <line x1="290" y1="0" x2="324" y2="0" class="e eb"/><text x="332" y="5" class="dt">indeksering</text>
+    <line x1="440" y1="0" x2="474" y2="0" class="e er" stroke-dasharray="7 5"/><text x="482" y="5" class="dt">fejlhåndtering (genoptag)</text>
+    <line x1="680" y1="0" x2="714" y2="0" class="e egr" stroke-dasharray="7 5"/><text x="722" y="5" class="dt">overvågning</text>
+    <line x1="840" y1="0" x2="874" y2="0" class="e ek" stroke-dasharray="2 5" stroke-linecap="round"/><text x="882" y="5" class="dt">drift (kubectl)</text>
+    <rect x="1010" y="-9" width="22" height="18" rx="3" fill="#ffffff" stroke="#3d4656"/><rect x="1006" y="-5" width="22" height="18" rx="3" fill="#ffffff" stroke="#3d4656"/><text x="1040" y="5" class="dt">× N = replicas</text>
+    <use href="#art" x="1160" y="-7" width="12" height="14"/><text x="1178" y="5" class="dt">container-image</text>
+    <path d="M1310,-7 v14 a12,3 0 0 0 24,0 v-14" fill="#fff3d1" stroke="#b07d12"/><ellipse cx="1322" cy="-7" rx="12" ry="3" fill="#fffaf0" stroke="#b07d12"/><text x="1342" y="5" class="dt">persistent data</text>
+  </g>
+</svg>
