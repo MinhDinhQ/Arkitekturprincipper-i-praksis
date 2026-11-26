@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using Shared.Model;
 
-namespace ConsoleSearch
+namespace Shared.Search
 {
     public class DocumentHit
     {

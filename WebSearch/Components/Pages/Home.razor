@@ -1,6 +1,6 @@
 ﻿@page "/"
 @rendermode InteractiveServer
-@using ConsoleSearch
+@using Shared.Search
 @using WebSearch.Services
 @inject ISearchLogic SearchLogic
 
@@ -35,6 +35,13 @@
 
     @if (result != null)
     {
+        @if (result.IsPartial)
+        {
+            <div class="notice warn">
+                Resultatet er ufuldstændigt: @string.Join(", ", result.FailedShards) svarede ikke inden for
+                @ShardedSearchLogic.Timeout.TotalSeconds.ToString("0.#") s. Mails fra de personer, der ligger dér, mangler. Prøv igen om lidt.
+            </div>
+        }
         <div class="summary">
             <span><strong>@result.Hits.ToString("N0")</strong> dokumenter indeholder mindst ét søgeord</span>
             <span class="muted">· viser de @result.DocumentHits.Count mest relevante · @(fromCache ? "fra cache" : result.TimeUsed.TotalMilliseconds.ToString("F0") + " ms")</span>
@@ -126,7 +133,7 @@
         selected = null;
         try
         {
-            // Samme søgelogik som ConsoleSearch
+            // Samme søgelogik som ConsoleSearch (ligger i Shared)
             result = await Task.Run(() => SearchLogic.Search(words, maxAmount));
             fromCache = SearchLogic is CachedSearchLogic cached && cached.LastFromCache;
             terms = words;

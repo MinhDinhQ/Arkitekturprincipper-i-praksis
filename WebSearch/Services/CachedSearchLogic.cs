@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json;
-using ConsoleSearch;
+using Shared.Search;
 using Microsoft.Extensions.Caching.Distributed;
 using Shared.Model;
 
@@ -42,7 +42,12 @@ public class CachedSearchLogic(ISearchLogic inner, IDistributedCache cache, Sear
         if (result is null)
         {
             result = inner.Search(query, maxAmount);
-            TrySet(key, result);
+            // Et ufuldstændigt svar (en shard svarede ikke) gemmes IKKE - ellers ville det blive
+            // vist i op til 30 s, selv efter shard'en er kommet op igen.
+            if (result.IsPartial)
+                foreach (var shard in result.FailedShards) metrics.ShardFailed(shard);
+            else
+                TrySet(key, result);
         }
 
         metrics.Searched(LastFromCache, watch.Elapsed);

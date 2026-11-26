@@ -103,7 +103,7 @@ WebSearch / ConsoleSearch ── søger i alle shards parallelt og fletter resul
 - Personen findes i hver mail (`X-Origin`). Kataloget placerer en ny person i den shard med færrest personer.
 - En mail gemmes først i sin shard og derefter i statuslisten. Crasher workeren imellem, gentages beskeden og
   mailen springes over i shard'en (idempotens i stedet for en fælles transaktion).
-- `ShardedSearchLogic` (ConsoleSearch) søger alle shards samtidig med den oprindelige `SearchLogic` og fletter.
+- `ShardedSearchLogic` (Shared, bruges af både ConsoleSearch og WebSearch) søger alle shards samtidig med den oprindelige `SearchLogic` og fletter.
 
 ```bash
 SearchMode=shards dotnet run --project WebSearch       # websiden søger i shards (standard: sqlite = før)

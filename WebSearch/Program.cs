@@ -1,4 +1,4 @@
-using ConsoleSearch;
+using Shared.Search;
 using OpenTelemetry.Metrics;
 using WebSearch.Services;
 

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 
-namespace ConsoleSearch
+namespace Shared.Search
 {
     /// <summary>
     /// Fælles cache af ordbogen (ord -> id) for én shard - deles af alle brugere.

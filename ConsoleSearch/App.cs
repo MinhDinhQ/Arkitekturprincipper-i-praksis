@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using Shared.Search;
 
 namespace ConsoleSearch
 {
@@ -20,6 +21,10 @@ namespace ConsoleSearch
                
 
                 var result = mSearchLogic.Search(query, 100);
+
+                if (result.IsPartial) {
+                    Console.WriteLine($"ADVARSEL: ufuldstændigt resultat - {string.Join(", ", result.FailedShards)} svarede ikke");
+                }
 
                 if (result.Ignored.Count > 0) {
                     Console.WriteLine($"Ignored: {string.Join(',', result.Ignored)}");

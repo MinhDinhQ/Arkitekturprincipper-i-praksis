@@ -1,4 +1,4 @@
-namespace ConsoleSearch
+namespace Shared.Search
 {
     /// <summary>
     /// Søgning - enten i én database (SearchLogic, før) eller fordelt på shards

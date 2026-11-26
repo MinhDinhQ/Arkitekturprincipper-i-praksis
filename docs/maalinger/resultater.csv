@@ -52,3 +52,5 @@ tidspunkt;test;maaling;vaerdi;enhed;mails_i_sagen;note
 2026-11-17 11:00:46;K1-efter;tid_til_soegbar_udlevering_2;22.6;s;11830;4 workers, løbende indeksering, 0 fejlet
 2026-11-17 11:00:46;K1-efter;tid_til_soegbar_udlevering_3;22.2;s;9354;4 workers, løbende indeksering, 0 fejlet
 2026-11-17 11:00:46;K1-efter;tid_til_soegbar_udlevering_4;49.5;s;21734;4 workers, løbende indeksering, 0 fejlet
+2026-11-26 12:58:53;S5;svartid_p95_3_shards;92;ms;50850;median 56 ms, 30 søgninger, hits: 1519 692 1914 1470 13001 1596
+2026-11-26 12:59:30;S5;svartid_p95_3_shards;21;ms;50850;median 10 ms, 30 søgninger, hits: 1519 692 1914 1470 13001 1596

@@ -1,8 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Shared.Model;
 
-namespace ConsoleSearch
+namespace Shared.Search
 {
     public class SearchLogic : ISearchLogic, IDisposable
     {
@@ -40,15 +41,22 @@ namespace ConsoleSearch
                 top.Add(p.Key);
 
             // compose the result.
-            // all the documentHit
+            // Før: to databasekald PR. resultat (GetDocDetails + getMissing) = 200 kald ved 100 resultater.
+            // Nu: tre kald i alt - dokumenterne, de manglende ord og ordenes navne hentes samlet.
+            var docs = mDatabase.GetDocDetails(top);
+            var missingIds = mDatabase.GetMissing(top, wordIds);
+            var names = mDatabase.WordNames(wordIds);
+
             List<DocumentHit> docresult = new List<DocumentHit>();
             int idx = 0;
             foreach (var docId in top)
             {
-                BEDocument doc = mDatabase.GetDocDetails(docId);
-                var missing = mDatabase.WordsFromIds(mDatabase.getMissing(doc.mId, wordIds));
+                var hits = docIds[idx++].Value;
+                if (!docs.TryGetValue(docId, out var doc)) continue;   // slettet imens
+                var missing = missingIds.GetValueOrDefault(docId, new List<int>())
+                    .Select(id => names.GetValueOrDefault(id, "?")).ToList();
                 missing.AddRange(ignored);
-                docresult.Add(new DocumentHit(doc, docIds[idx++].Value, missing));
+                docresult.Add(new DocumentHit(doc, hits, missing));
             }
 
             return new SearchResult(query, docIds.Count, docresult, ignored, DateTime.Now - start);

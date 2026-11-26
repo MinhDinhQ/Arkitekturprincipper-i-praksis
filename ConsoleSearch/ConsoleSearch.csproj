@@ -6,15 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="SQLitePCLRaw.core" />
-    <None Remove="Microsoft.Data.Sqlite" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.1" />
-    <PackageReference Include="Npgsql" Version="10.0.3" />
-  </ItemGroup>
-  <ItemGroup>
+    <!-- Søgelogikken ligger i Shared, så websiden kan bruge den samme -->
     <ProjectReference Include="..\Shared\Shared.csproj" />
-    <ProjectReference Include="..\Indexing\Indexing.csproj" />
   </ItemGroup>
 </Project>

@@ -1,13 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- Fælles kode for ConsoleSearch og WebSearch:
+       Model/  - BEDocument
+       Search/ - søgelogikken (én database eller shards + ordbogs-cache) -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Model\" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.1" />
+    <PackageReference Include="Npgsql" Version="10.0.3" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Model\" />
+    <!-- Shard-listen (Settings.Shards) -->
+    <ProjectReference Include="..\Indexing\Indexing.csproj" />
   </ItemGroup>
 </Project>

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 
-namespace ConsoleSearch;
+namespace Shared.Search;
 using Shared;
 using Shared.Model;
 using Npgsql;
@@ -196,6 +196,50 @@ public class DatabasePostgres : IDatabase, System.IDisposable
             }
             outIgnored = ignored;
             return res;
+        }
+
+        // ---------------------------------------------------------------- Batch (ét kald for alle resultater)
+
+        public Dictionary<int, BEDocument> GetDocDetails(IReadOnlyList<int> docIds)
+        {
+            var result = new Dictionary<int, BEDocument>();
+            using var cmd = new NpgsqlCommand(
+                "SELECT id, url, idxTime, creationTime FROM document WHERE id = ANY(@ids)", _connection);
+            cmd.Parameters.AddWithValue("ids", docIds.ToArray());
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                var id = reader.GetInt32(0);
+                result[id] = new BEDocument { mId = id, mUrl = reader.GetString(1),
+                    mIdxTime = reader.GetString(2), mCreationTime = reader.GetString(3) };
+            }
+            return result;
+        }
+
+        public Dictionary<int, List<int>> GetMissing(IReadOnlyList<int> docIds, List<int> wordIds)
+        {
+            // Start med "alle ord mangler" og fjern dem, dokumentet faktisk indeholder
+            var result = docIds.ToDictionary(id => id, _ => new List<int>(wordIds));
+            using var cmd = new NpgsqlCommand(
+                "SELECT docId, wordId FROM occ WHERE docId = ANY(@docs) AND wordId = ANY(@words)", _connection);
+            cmd.Parameters.AddWithValue("docs", docIds.ToArray());
+            cmd.Parameters.AddWithValue("words", wordIds.ToArray());
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+                if (result.TryGetValue(reader.GetInt32(0), out var missing))
+                    missing.Remove(reader.GetInt32(1));
+            return result;
+        }
+
+        public Dictionary<int, string> WordNames(List<int> wordIds)
+        {
+            var result = new Dictionary<int, string>();
+            if (wordIds.Count == 0) return result;
+            using var cmd = new NpgsqlCommand("SELECT id, name FROM word WHERE id = ANY(@ids)", _connection);
+            cmd.Parameters.AddWithValue("ids", wordIds.ToArray());
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read()) result[reader.GetInt32(0)] = reader.GetString(1);
+            return result;
         }
 
         // Slår kun de efterspurgte ord op (i stedet for at hente hele ordbogen)

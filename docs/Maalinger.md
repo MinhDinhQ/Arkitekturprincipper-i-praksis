@@ -184,6 +184,36 @@ shards parallelt og fletter resultaterne. Målt 16.11.2026 på udviklerens MacBo
   Det skyldes sandsynligvis mest Postgres og et ekstra indeks på `occ(docId)`, som søgningens opslag af
   manglende ord bruger – ikke selve opdelingen. Det er ikke undersøgt isoleret.
 
+### Færre databasekald pr. søgning – 26.11.2026
+For hvert resultat hentede søgningen dokumentet og de manglende ord med to kald. Med 100 resultater var det
+200 kald pr. shard. Nu hentes de i tre samlede kald (`WHERE id = ANY(@ids)`), se `Shared/Search/SearchLogic.cs`.
+Målt med `s5-soegning-shards.sh` på 3 shards (50.850 mails), 100 resultater pr. søgning, 30 søgninger:
+
+| | Før | Efter |
+|---|---|---|
+| Median | 56 ms | **10 ms** |
+| **p95** | 92 ms | **21 ms** |
+| Max | 116 ms | 22 ms |
+| Resultater | | **identiske**: samme dokumenter, hits og manglende ord |
+
+Søgetiden faldt ca. 4–5×. Det er en større gevinst end opdelingen i shards (327 → 122 ms), fordi
+flaskehalsen var antallet af kald til databasen, ikke databasens størrelse.
+
+### Fejlisolering: timeout pr. shard – 26.11.2026
+Før ventede søgningen på **alle** shards. Hang én shard, hang hele søgningen. Nu får hver shard højst 2 s
+(`SHARD_TIMEOUT_MS`). Svarer den ikke i tide, vises resultatet fra de andre med en advarsel, og svaret caches ikke.
+Testet med 50.850 mails:
+
+| Situation | Svar |
+|---|---|
+| Alle shards oppe | 1.519 hits på ca. 0,2 s |
+| shard-2 hænger (`docker compose pause`) | 1.213 hits efter **2,0 s** + advarsel "shard-2 svarede ikke" |
+| shard-3 er nede (`docker compose stop`) | 1.216 hits efter **0,25 s** + advarsel |
+| Shard oppe igen | 1.519 hits; næste søgning er fuldstændig igen (intet ufuldstændigt svar i cachen) |
+
+Prometheus tæller tilfældene i `search_shard_failures_total{shard}`. Princippet er fejlisolering
+(swim lanes): én shard, der fejler, påvirker kun de personer, der ligger i den.
+
 ### Indeksering (K2) – 8 workers, udlevering 4 (21.734 mails)
 `SHARD_COUNT=<1|3> ./scripts/maaling/k2-efter-workers.sh 8`
 

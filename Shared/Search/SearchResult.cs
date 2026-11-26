@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using Shared.Model;
 
-namespace ConsoleSearch
+namespace Shared.Search
 {
     /*
      * A data class representing the result of a search.
@@ -14,14 +14,24 @@ namespace ConsoleSearch
      */
     public class SearchResult
     {
-        public SearchResult(String[] query, int hits, List<DocumentHit> documents, List<string> ignored, TimeSpan timeUsed)
+        public SearchResult(String[] query, int hits, List<DocumentHit> documents, List<string> ignored, TimeSpan timeUsed,
+            List<string> failedShards = null)
         {
             Query = query;
             Hits = hits;
             DocumentHits = documents;
             Ignored = ignored;
             TimeUsed = timeUsed;
+            FailedShards = failedShards ?? new List<string>();
         }
+
+        /// <summary>
+        /// Shards, der ikke svarede i tide (fejlisolering). Er listen ikke tom, er resultatet
+        /// ufuldstændigt - mails fra de personer, der ligger i de shards, mangler.
+        /// </summary>
+        public List<string> FailedShards { get; }
+
+        public bool IsPartial => FailedShards.Count > 0;
 
         public String[] Query { get;  }
 
