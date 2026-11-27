@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1080" width="1600" height="1080" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <style>
+    .h1 { font-size: 30px; font-weight: 700; fill: #1b2230; }
+    .sub { font-size: 15px; fill: #5b6475; }
+    .ct { font-size: 19px; font-weight: 700; fill: #1b2230; }
+    .kr { font-size: 13px; fill: #5b6475; }
+    .cap { font-size: 11px; font-weight: 700; fill: #5b6475; letter-spacing: 1.2px; }
+    .step { font-size: 14px; fill: #2d3443; }
+    .sn { font-size: 12px; font-weight: 700; fill: #ffffff; }
+    .chip { font-size: 12px; fill: #3d4656; font-family: 'JetBrains Mono', Menlo, Consolas, monospace; }
+    .big { font-size: 46px; font-weight: 800; fill: #b23a2e; }
+    .bs { font-size: 13px; fill: #2d3443; }
+    .tiny { font-size: 11px; fill: #5b6475; }
+    .tv { font-size: 11px; font-weight: 700; fill: #1b2230; }
+    .rev { font-size: 14px; fill: #1b2230; }
+    .bt { font-size: 13px; font-weight: 700; fill: #ffffff; }
+    .card { fill: #ffffff; stroke: #d5d9e0; stroke-width: 1.2; }
+    .revbox { fill: #fbecea; }
+  </style>
+
+  <rect width="1600" height="1080" fill="#f6f7f9"/>
+
+  <text x="40" y="62" class="h1">Før-tests af søgemaskinen</text>
+  <text x="40" y="92" class="sub">Fire tests af det oprindelige system mod kravene K1–K3 og B1. Hver test blev lavet for at finde ud af, hvor og hvorfor systemet ikke holdt.</text>
+
+  <!-- ================= K1 ================= -->
+  <g transform="translate(40,120)">
+    <rect width="745" height="410" rx="12" class="card"/>
+    <rect x="20" y="20" width="44" height="26" rx="13" fill="#b23a2e"/><text x="42" y="38" text-anchor="middle" class="bt">K1</text>
+    <text x="76" y="40" class="ct">Hvor lang tid før en udlevering kan søges?</text>
+    <text x="725" y="40" text-anchor="end" class="kr">krav: under 5 min</text>
+    <line x1="20" y1="60" x2="725" y2="60" stroke="#e4e7ec"/>
+
+    <text x="20" y="88" class="cap">SÅDAN TESTEDE VI</text>
+    <circle cx="30" cy="114" r="10" fill="#3d4656"/><text x="30" y="118" text-anchor="middle" class="sn">1</text>
+    <text x="48" y="119" class="step">Aflever udlevering 1–4 én ad gangen</text>
+    <circle cx="30" cy="148" r="10" fill="#3d4656"/><text x="30" y="152" text-anchor="middle" class="sn">2</text>
+    <text x="48" y="153" class="step">Kør indexeren efter hver udlevering</text>
+    <circle cx="30" cy="182" r="10" fill="#3d4656"/><text x="30" y="186" text-anchor="middle" class="sn">3</text>
+    <text x="48" y="187" class="step">Mål tiden, til hele sagen er søgbar</text>
+    <rect x="20" y="214" width="330" height="26" rx="5" fill="#eef0f4"/>
+    <text x="32" y="231" class="chip">deliver.sh → k1-tid-til-soegbar.sh</text>
+
+    <text x="410" y="88" class="cap">RESULTAT</text>
+    <text x="410" y="138" class="big">12,9 min</text>
+    <text x="410" y="162" class="bs">efter udlevering 4 (50.850 mails)</text>
+    <!-- mini bars: scale 5 px per min, baseline 262 -->
+    <line x1="410" y1="237" x2="690" y2="237" stroke="#b23a2e" stroke-dasharray="4 3"/>
+    <text x="692" y="241" class="tiny">5 min</text>
+    <rect x="420" y="257.25" width="40" height="4.75" fill="#2c5fa8"/>
+    <rect x="490" y="244" width="40" height="18" fill="#2c5fa8"/>
+    <rect x="560" y="237" width="40" height="25" fill="#2c5fa8"/>
+    <rect x="630" y="197.5" width="40" height="64.5" fill="#b23a2e"/>
+    <text x="440" y="252" text-anchor="middle" class="tv">57 s</text>
+    <text x="510" y="232" text-anchor="middle" class="tv">3,6 m</text>
+    <text x="580" y="225" text-anchor="middle" class="tv">5,0 m</text>
+    <text x="650" y="192" text-anchor="middle" class="tv">12,9 m</text>
+    <line x1="410" y1="262" x2="680" y2="262" stroke="#9aa3b2"/>
+    <text x="440" y="277" text-anchor="middle" class="tiny">udl. 1</text>
+    <text x="510" y="277" text-anchor="middle" class="tiny">udl. 2</text>
+    <text x="580" y="277" text-anchor="middle" class="tiny">udl. 3</text>
+    <text x="650" y="277" text-anchor="middle" class="tiny">udl. 4</text>
+
+    <rect x="20" y="296" width="705" height="94" rx="8" class="revbox"/>
+    <text x="36" y="320" class="cap" style="fill:#b23a2e">DET AFSLØREDE</text>
+    <text x="36" y="346" class="rev">Indexeren sletter og bygger hele sagen forfra ved hver udlevering.</text>
+    <text x="36" y="370" class="rev">Tiden vokser med sagens størrelse og ikke med udleveringens.</text>
+  </g>
+
+  <!-- ================= K2 ================= -->
+  <g transform="translate(815,120)">
+    <rect width="745" height="410" rx="12" class="card"/>
+    <rect x="20" y="20" width="44" height="26" rx="13" fill="#b23a2e"/><text x="42" y="38" text-anchor="middle" class="bt">K2</text>
+    <text x="76" y="40" class="ct">Kan vi skalere med flere indexere?</text>
+    <text x="725" y="40" text-anchor="end" class="kr">krav: 2× kapacitet ≥ 1,6× hastighed</text>
+    <line x1="20" y1="60" x2="725" y2="60" stroke="#e4e7ec"/>
+
+    <text x="20" y="88" class="cap">SÅDAN TESTEDE VI</text>
+    <circle cx="30" cy="114" r="10" fill="#3d4656"/><text x="30" y="118" text-anchor="middle" class="sn">1</text>
+    <text x="48" y="119" class="step">Start to indexere samtidig mod samme</text>
+    <text x="48" y="137" class="step">sag og samme database</text>
+    <circle cx="30" cy="166" r="10" fill="#3d4656"/><text x="30" y="170" text-anchor="middle" class="sn">2</text>
+    <text x="48" y="171" class="step">Tæl dokumenterne i databasen bagefter</text>
+    <circle cx="30" cy="200" r="10" fill="#3d4656"/><text x="30" y="204" text-anchor="middle" class="sn">3</text>
+    <text x="48" y="205" class="step">Mål hastigheden for én indexer alene</text>
+    <rect x="20" y="222" width="330" height="26" rx="5" fill="#eef0f4"/>
+    <text x="32" y="239" class="chip">k2-to-indexere.sh</text>
+
+    <text x="410" y="88" class="cap">RESULTAT</text>
+    <text x="410" y="138" class="big">416</text>
+    <text x="488" y="138" class="bs">af 7.932 mails kom med</text>
+    <text x="410" y="162" class="bs">begge indexere crashede efter 5 s</text>
+    <rect x="410" y="180" width="300" height="14" rx="7" fill="#e4e7ec"/>
+    <rect x="410" y="180" width="15.7" height="14" rx="7" fill="#2c5fa8"/>
+    <text x="410" y="212" class="tiny">5 % indekseret</text>
+    <text x="410" y="240" class="bs">Én indexer alene: <tspan font-weight="700">138 → 66 mails/s</tspan></text>
+    <text x="410" y="258" class="tiny">bliver langsommere, jo større sagen er</text>
+
+    <rect x="20" y="296" width="705" height="94" rx="8" class="revbox"/>
+    <text x="36" y="320" class="cap" style="fill:#b23a2e">DET AFSLØREDE</text>
+    <text x="36" y="346" class="rev">Fejlen <tspan font-family="'JetBrains Mono', Menlo, monospace" font-size="13">UNIQUE constraint failed: word.id</tspan>: hver indexer tildeler</text>
+    <text x="36" y="370" class="rev">ord-id'er i sin egen hukommelse. Den har tilstand og kan ikke klones.</text>
+  </g>
+
+  <!-- ================= K3 ================= -->
+  <g transform="translate(40,550)">
+    <rect width="745" height="410" rx="12" class="card"/>
+    <rect x="20" y="20" width="44" height="26" rx="13" fill="#b23a2e"/><text x="42" y="38" text-anchor="middle" class="bt">K3</text>
+    <text x="76" y="40" class="ct">Går der mails tabt ved et crash?</text>
+    <text x="725" y="40" text-anchor="end" class="kr">krav: 0 tabte mails</text>
+    <line x1="20" y1="60" x2="725" y2="60" stroke="#e4e7ec"/>
+
+    <text x="20" y="88" class="cap">SÅDAN TESTEDE VI</text>
+    <circle cx="30" cy="114" r="10" fill="#3d4656"/><text x="30" y="118" text-anchor="middle" class="sn">1</text>
+    <text x="48" y="119" class="step">Start indexeren på hele sagen</text>
+    <circle cx="30" cy="148" r="10" fill="#3d4656"/><text x="30" y="152" text-anchor="middle" class="sn">2</text>
+    <text x="48" y="153" class="step">Dræb processen med kill -9 efter 30 s</text>
+    <text x="48" y="171" class="tiny">(simulerer strømsvigt; også kørt efter 10 s)</text>
+    <circle cx="30" cy="200" r="10" fill="#3d4656"/><text x="30" y="204" text-anchor="middle" class="sn">3</text>
+    <text x="48" y="205" class="step">Sammenlign mailfilerne med databasen</text>
+    <rect x="20" y="222" width="330" height="26" rx="5" fill="#eef0f4"/>
+    <text x="32" y="239" class="chip">k3-crash.sh 30</text>
+
+    <text x="410" y="88" class="cap">RESULTAT</text>
+    <text x="410" y="138" class="big">46.117</text>
+    <text x="410" y="162" class="bs">af 50.850 mails mangler efter crashet</text>
+    <rect x="410" y="180" width="300" height="14" rx="7" fill="#b23a2e"/>
+    <rect x="410" y="180" width="27" height="14" rx="7" fill="#2c5fa8"/>
+    <text x="410" y="212" class="tiny">9 % indekseret · 91 % mangler</text>
+    <text x="410" y="240" class="bs">1 mail halvt indekseret</text>
+    <text x="410" y="258" class="tiny">dokument gemt, men uden ord</text>
+
+    <rect x="20" y="296" width="705" height="94" rx="8" class="revbox"/>
+    <text x="36" y="320" class="cap" style="fill:#b23a2e">DET AFSLØREDE</text>
+    <text x="36" y="346" class="rev">Der er ingen kø, ingen statusliste og ingen transaktion pr. mail.</text>
+    <text x="36" y="370" class="rev">Systemet ved ikke selv, hvad der mangler. Vi måtte regne det ud udefra.</text>
+  </g>
+
+  <!-- ================= B1 ================= -->
+  <g transform="translate(815,550)">
+    <rect width="745" height="410" rx="12" class="card"/>
+    <rect x="20" y="20" width="44" height="26" rx="13" fill="#b23a2e"/><text x="42" y="38" text-anchor="middle" class="bt">B1</text>
+    <text x="76" y="40" class="ct">Kan advokaterne søge under indeksering?</text>
+    <text x="725" y="40" text-anchor="end" class="kr">krav: p95 under 1 s</text>
+    <line x1="20" y1="60" x2="725" y2="60" stroke="#e4e7ec"/>
+
+    <text x="20" y="88" class="cap">SÅDAN TESTEDE VI</text>
+    <circle cx="30" cy="114" r="10" fill="#3d4656"/><text x="30" y="118" text-anchor="middle" class="sn">1</text>
+    <text x="48" y="119" class="step">Søg hvert 2. sekund med 6 faste søgeord</text>
+    <circle cx="30" cy="148" r="10" fill="#3d4656"/><text x="30" y="152" text-anchor="middle" class="sn">2</text>
+    <text x="48" y="153" class="step">Kør først uden og så med indexeren i gang</text>
+    <circle cx="30" cy="182" r="10" fill="#3d4656"/><text x="30" y="186" text-anchor="middle" class="sn">3</text>
+    <text x="48" y="187" class="step">Sammenlign svartid (p95) og antal hits</text>
+    <rect x="20" y="214" width="330" height="26" rx="5" fill="#eef0f4"/>
+    <text x="32" y="231" class="chip">b1-soegning.sh --med-indeksering</text>
+
+    <text x="410" y="88" class="cap">RESULTAT</text>
+    <text x="410" y="138" class="big">8,1 s</text>
+    <text x="528" y="138" class="bs">p95 under indeksering</text>
+    <text x="410" y="162" class="bs">3,8 s uden indeksering (50.850 mails)</text>
+    <!-- hits for "california contract": scale 0.16 px per hit, baseline 262 -->
+    <text x="410" y="186" class="tiny">hits for "california contract"</text>
+    <rect x="420" y="198.96" width="40" height="63.04" fill="#2c5fa8"/>
+    <rect x="490" y="253.36" width="40" height="8.64" fill="#b23a2e"/>
+    <rect x="560" y="240.24" width="40" height="21.76" fill="#b23a2e"/>
+    <rect x="630" y="234.8" width="40" height="27.2" fill="#b23a2e"/>
+    <text x="440" y="218" text-anchor="middle" class="tv" style="fill:#ffffff">394</text>
+    <text x="510" y="248" text-anchor="middle" class="tv">54</text>
+    <text x="580" y="235" text-anchor="middle" class="tv">136</text>
+    <text x="650" y="229" text-anchor="middle" class="tv">170</text>
+    <line x1="410" y1="262" x2="680" y2="262" stroke="#9aa3b2"/>
+    <text x="440" y="277" text-anchor="middle" class="tiny">før</text>
+    <text x="510" y="277" text-anchor="middle" class="tiny">under 1</text>
+    <text x="580" y="277" text-anchor="middle" class="tiny">under 2</text>
+    <text x="650" y="277" text-anchor="middle" class="tiny">under 3</text>
+
+    <rect x="20" y="296" width="705" height="94" rx="8" class="revbox"/>
+    <text x="36" y="320" class="cap" style="fill:#b23a2e">DET AFSLØREDE</text>
+    <text x="36" y="346" class="rev">Indexeren sletter tabellerne i den SQLite-fil, som søgningen læser fra.</text>
+    <text x="36" y="370" class="rev">Svarene bliver langsomme og mangler mails, uden at advokaten får besked.</text>
+  </g>
+
+  <!-- ================= Test environment ================= -->
+  <text x="40" y="1004" class="cap">TESTMILJØ</text>
+  <text x="40" y="1028" class="bs">Udviklerens MacBook Pro · SQLite · datasættet seData copy/large afleveret i 4 udleveringer: 7.932 → 19.762 → 29.116 → 50.850 mails i sagen</text>
+  <text x="40" y="1050" class="tiny">Pilotkørsel 14.11.2026, én kørsel pr. test. Rådata: docs/maalinger/resultater.csv</text>
+</svg>

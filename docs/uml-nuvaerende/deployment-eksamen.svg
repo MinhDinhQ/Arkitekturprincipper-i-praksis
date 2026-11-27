@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1580 940" width="1580" height="940" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <style>
+    .st { font-size: 13px; fill: #5b6475; }
+    .nm { font-size: 17px; font-weight: 700; fill: #1b2230; }
+    .dt { font-size: 13px; fill: #2d3443; }
+    .sm { font-size: 12px; fill: #5b6475; }
+    .chip { font-size: 12px; fill: #3d4656; font-family: 'JetBrains Mono', Menlo, Consolas, monospace; }
+    .lbl { font-size: 13px; font-weight: 600; }
+    .g { fill: #2f7d4f; } .b { fill: #2c5fa8; } .r { fill: #b23a2e; } .k { fill: #1b2230; }
+    .eg { stroke: #2f7d4f; } .eb { stroke: #2c5fa8; } .ek { stroke: #1b2230; }
+    .e { fill: none; stroke-width: 2.2; }
+    .halo { paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+    .bt { font-size: 12px; font-weight: 700; fill: #ffffff; }
+    .ph { font-size: 14px; font-weight: 700; fill: #1b2230; }
+  </style>
+  <defs>
+    <marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b2230"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f7d4f"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c5fa8"/></marker>
+    <symbol id="art" viewBox="0 0 12 14"><path d="M1,1 H8 L11,4 V13 H1 Z M8,1 V4 H11" fill="#ffffff" stroke="#3d4656" stroke-width="1.2"/></symbol>
+  </defs>
+
+  <rect width="1580" height="940" fill="#ffffff"/>
+
+  <!-- ===== Title ===== -->
+  <text x="40" y="62" style="font-size:22px;font-weight:700;fill:#1b2230">Deployment-</text>
+  <text x="40" y="88" style="font-size:22px;font-weight:700;fill:#1b2230">diagram</text>
+  <text x="40" y="114" class="dt">Søgemaskinen før skalering</text>
+  <text x="40" y="134" class="sm">én maskine · ingen containere</text>
+
+  <!-- ===== Advokatens PC ===== -->
+  <polygon points="300,40 312,28 672,28 660,40" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.5"/>
+  <polygon points="660,40 672,28 672,138 660,150" fill="#d9dce1" stroke="#6b7280" stroke-width="1.5"/>
+  <rect x="300" y="40" width="360" height="110" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="480" y="64" text-anchor="middle" class="st">«device»</text>
+  <text x="480" y="85" text-anchor="middle" class="nm">Advokatens PC</text>
+  <rect x="330" y="98" width="300" height="40" rx="6" fill="#ffffff" stroke="#6b7280"/>
+  <text x="480" y="114" text-anchor="middle" class="sm">«executionEnvironment» browser</text>
+  <text x="480" y="131" text-anchor="middle" class="dt">Blazor-siden: søg</text>
+
+  <!-- ===== Udviklerens terminal ===== -->
+  <polygon points="960,40 972,28 1492,28 1480,40" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.5"/>
+  <polygon points="1480,40 1492,28 1492,138 1480,150" fill="#d9dce1" stroke="#6b7280" stroke-width="1.5"/>
+  <rect x="960" y="40" width="520" height="110" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="1220" y="64" text-anchor="middle" class="st">«device»</text>
+  <text x="1220" y="85" text-anchor="middle" class="nm">Udviklerens terminal</text>
+  <text x="1220" y="108" text-anchor="middle" class="dt">dotnet run --project indexer · ConsoleSearch</text>
+  <text x="1220" y="128" text-anchor="middle" class="sm">alt startes og overvåges manuelt</text>
+
+  <!-- ===== Server node ===== -->
+  <polygon points="40,210 52,198 1552,198 1540,210" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.5"/>
+  <polygon points="1540,210 1552,198 1552,848 1540,860" fill="#d9dce1" stroke="#6b7280" stroke-width="1.5"/>
+  <rect x="40" y="210" width="1500" height="650" fill="#f6f7f9" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="60" y="236" style="font-size:16px;font-weight:700;fill:#1b2230">«device» Server</text>
+  <text x="196" y="236" class="sm">én maskine · ingen orkestrering</text>
+
+  <!-- execution environment: .NET processes -->
+  <rect x="70" y="250" width="1170" height="250" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="90" y="276" style="font-size:14px;font-weight:700;fill:#3d4656">«executionEnvironment» .NET 10</text>
+  <text x="90" y="330" class="sm">Tre selvstændige processer.</text>
+  <text x="90" y="350" class="sm">Ingen kø mellem dem,</text>
+  <text x="90" y="370" class="sm">ingen replicas,</text>
+  <text x="90" y="390" class="sm">ingen health checks</text>
+  <text x="90" y="410" class="sm">og ingen overvågning.</text>
+
+  <!-- WebSearch -->
+  <rect x="330" y="300" width="300" height="160" rx="8" fill="#e8f3ec" stroke="#2f7d4f" stroke-width="1.8"/>
+  <text x="480" y="324" text-anchor="middle" class="st">«process» Kestrel</text>
+  <text x="480" y="345" text-anchor="middle" class="nm">WebSearch × 1</text>
+  <text x="480" y="367" text-anchor="middle" class="dt">Blazor Server · localhost:5200</text>
+  <text x="480" y="387" text-anchor="middle" class="dt">SearchLogic + ordbog i RAM</text>
+  <text x="480" y="405" text-anchor="middle" class="sm">(mWords opdateres aldrig)</text>
+  <rect x="340" y="426" width="280" height="24" rx="4" fill="#ffffff"/>
+  <use href="#art" x="350" y="431" width="12" height="14"/><text x="370" y="442" class="chip">WebSearch.dll</text>
+  <line x1="480" y1="300" x2="480" y2="288" stroke="#1b2230" stroke-width="1.5"/>
+  <circle cx="480" cy="282" r="6" fill="#ffffff" stroke="#1b2230" stroke-width="1.8"/>
+  <text x="494" y="287" class="sm">HTTP :5200</text>
+
+  <!-- ConsoleSearch -->
+  <rect x="690" y="300" width="240" height="160" rx="8" fill="#e8f3ec" stroke="#2f7d4f" stroke-width="1.8"/>
+  <text x="810" y="324" text-anchor="middle" class="st">«process» konsol</text>
+  <text x="810" y="345" text-anchor="middle" class="nm">ConsoleSearch × 1</text>
+  <text x="810" y="367" text-anchor="middle" class="dt">søgelogik + konsol-UI</text>
+  <text x="810" y="387" text-anchor="middle" class="dt">i samme program</text>
+  <rect x="700" y="426" width="220" height="24" rx="4" fill="#ffffff"/>
+  <use href="#art" x="710" y="431" width="12" height="14"/><text x="730" y="442" class="chip">ConsoleSearch.dll</text>
+
+  <!-- indexer -->
+  <rect x="990" y="300" width="220" height="160" rx="8" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.8"/>
+  <text x="1100" y="324" text-anchor="middle" class="st">«process» konsol</text>
+  <text x="1100" y="345" text-anchor="middle" class="nm">indexer × 1</text>
+  <text x="1100" y="367" text-anchor="middle" class="dt">Crawler: ord-id'er i RAM</text>
+  <text x="1100" y="387" text-anchor="middle" class="dt">DROP TABLE → alt forfra</text>
+  <text x="1100" y="405" text-anchor="middle" class="sm">kan kun køre i én instans</text>
+  <rect x="1000" y="426" width="200" height="24" rx="4" fill="#ffffff"/>
+  <use href="#art" x="1010" y="431" width="12" height="14"/><text x="1030" y="442" class="chip">indexer.dll</text>
+  <!-- badges K1 K2 on indexer -->
+  <rect x="1148" y="290" width="34" height="22" rx="11" fill="#b23a2e"/><text x="1165" y="305" text-anchor="middle" class="bt">K1</text>
+  <rect x="1186" y="290" width="34" height="22" rx="11" fill="#b23a2e"/><text x="1203" y="305" text-anchor="middle" class="bt">K2</text>
+
+  <!-- filesystem -->
+  <rect x="70" y="540" width="1170" height="290" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="90" y="566" style="font-size:14px;font-weight:700;fill:#3d4656">«filesystem» lokal disk</text>
+
+  <!-- SQLite -->
+  <path d="M480,600 v190 a160,14 0 0 0 320,0 v-190" fill="#fff3d1" stroke="#b07d12" stroke-width="1.8"/>
+  <ellipse cx="640" cy="600" rx="160" ry="14" fill="#fffaf0" stroke="#b07d12" stroke-width="1.8"/>
+  <text x="640" y="642" text-anchor="middle" class="st">«file» SQLite</text>
+  <text x="640" y="664" text-anchor="middle" class="nm">searchDBmedium.db</text>
+  <text x="640" y="686" text-anchor="middle" class="dt">tabeller: document · word · Occ</text>
+  <text x="640" y="706" text-anchor="middle" class="sm">én fil · én skriver ad gangen</text>
+  <text x="640" y="724" text-anchor="middle" class="sm">delt af alle tre processer</text>
+  <rect x="764" y="612" width="34" height="22" rx="11" fill="#b23a2e"/><text x="781" y="627" text-anchor="middle" class="bt">B1</text>
+
+  <!-- mails folder -->
+  <path d="M950,600 h95 l12,14 h153 v176 h-260 z" fill="#fdf8ea" stroke="#b07d12" stroke-width="1.8"/>
+  <text x="1080" y="642" text-anchor="middle" class="st">«folder»</text>
+  <text x="1080" y="664" text-anchor="middle" class="nm">seData copy/medium</text>
+  <text x="1080" y="686" text-anchor="middle" class="dt">mails (.txt) · hele sagen</text>
+  <text x="1080" y="706" text-anchor="middle" class="sm">læses forfra hver gang</text>
+
+  <!-- ===== Edges ===== -->
+  <path class="e ek" d="M480,150 V274" marker-end="url(#ak)"/>
+  <text x="490" y="186" class="lbl k">HTTP + WebSocket (SignalR)</text>
+
+  <path class="e ek" d="M1040,150 V268 H860 V298" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#ak)"/>
+  <text x="1050" y="186" class="lbl k">søger i konsollen</text>
+  <path class="e ek" d="M1200,150 V268 H1150 V288" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#ak)"/>
+  <text x="1210" y="186" class="lbl k">starter indexer manuelt</text>
+
+  <path class="e eg" d="M540,460 V588" marker-end="url(#ag)"/>
+  <text x="548" y="524" class="lbl g">SQL: læser</text>
+  <path class="e eg" d="M720,460 V588" marker-end="url(#ag)"/>
+  <text x="712" y="524" text-anchor="end" class="lbl g">SQL: læser</text>
+
+  <path class="e eb" d="M1020,460 V518 H800 V591" marker-end="url(#ab)"/>
+  <text x="810" y="572" class="lbl b halo">sletter + skriver alt forfra</text>
+  <rect x="883" y="507" width="34" height="22" rx="11" fill="#b23a2e"/><text x="900" y="522" text-anchor="middle" class="bt">K3</text>
+  <path class="e eb" d="M1150,460 V598" marker-end="url(#ab)"/>
+  <text x="1158" y="524" class="lbl b">læser .txt</text>
+
+  <!-- ===== Measured problems panel ===== -->
+  <text x="1270" y="276" style="font-size:14px;font-weight:700;fill:#3d4656">Målte problemer</text>
+
+  <g transform="translate(1270,300)">
+    <rect width="250" height="118" rx="8" fill="#fbecea" stroke="#b23a2e" stroke-width="1.2"/>
+    <rect x="12" y="12" width="34" height="22" rx="11" fill="#b23a2e"/><text x="29" y="27" text-anchor="middle" class="bt">K1</text>
+    <text x="54" y="28" class="ph">Tid til søgbar</text>
+    <text x="12" y="56" class="sm">krav: under 5 min</text>
+    <text x="12" y="78" class="dt">Hele sagen indekseres forfra</text>
+    <text x="12" y="100" class="dt"><tspan font-weight="700">12,9 min</tspan> efter udlevering 4</text>
+  </g>
+  <g transform="translate(1270,430)">
+    <rect width="250" height="118" rx="8" fill="#fbecea" stroke="#b23a2e" stroke-width="1.2"/>
+    <rect x="12" y="12" width="34" height="22" rx="11" fill="#b23a2e"/><text x="29" y="27" text-anchor="middle" class="bt">K2</text>
+    <text x="54" y="28" class="ph">Skalering</text>
+    <text x="12" y="56" class="sm">krav: 2× kapacitet ≥ 1,6× hastighed</text>
+    <text x="12" y="78" class="dt">Ord-id'er tildeles i RAM</text>
+    <text x="12" y="100" class="dt">2 indexere: <tspan font-weight="700">crash efter 5 s</tspan></text>
+  </g>
+  <g transform="translate(1270,560)">
+    <rect width="250" height="118" rx="8" fill="#fbecea" stroke="#b23a2e" stroke-width="1.2"/>
+    <rect x="12" y="12" width="34" height="22" rx="11" fill="#b23a2e"/><text x="29" y="27" text-anchor="middle" class="bt">K3</text>
+    <text x="54" y="28" class="ph">Tabte mails</text>
+    <text x="12" y="56" class="sm">krav: 0 tabt, også ved crash</text>
+    <text x="12" y="78" class="dt">Ingen kø og ingen statusliste</text>
+    <text x="12" y="100" class="dt">Crash: <tspan font-weight="700">46.117</tspan> af 50.850 mangler</text>
+  </g>
+  <g transform="translate(1270,690)">
+    <rect width="250" height="140" rx="8" fill="#fbecea" stroke="#b23a2e" stroke-width="1.2"/>
+    <rect x="12" y="12" width="34" height="22" rx="11" fill="#b23a2e"/><text x="29" y="27" text-anchor="middle" class="bt">B1</text>
+    <text x="54" y="28" class="ph">Søgning under indeks.</text>
+    <text x="12" y="56" class="sm">krav: p95 under 1 s</text>
+    <text x="12" y="78" class="dt">Tabellerne slettes undervejs</text>
+    <text x="12" y="100" class="dt">p95 <tspan font-weight="700">8.052 ms</tspan> · færre hits</text>
+    <text x="12" y="122" class="sm">"california contract": 394 → 54</text>
+  </g>
+
+  <!-- ===== Legend ===== -->
+  <g transform="translate(40,900)">
+    <line x1="0" y1="0" x2="34" y2="0" class="e ek"/><text x="42" y="5" class="dt">brugeradgang</text>
+    <line x1="160" y1="0" x2="194" y2="0" class="e eg"/><text x="202" y="5" class="dt">søgning</text>
+    <line x1="290" y1="0" x2="324" y2="0" class="e eb"/><text x="332" y="5" class="dt">indeksering</text>
+    <line x1="440" y1="0" x2="474" y2="0" class="e ek" stroke-dasharray="2 5" stroke-linecap="round"/><text x="482" y="5" class="dt">manuel start</text>
+    <rect x="600" y="-11" width="34" height="22" rx="11" fill="#b23a2e"/><text x="617" y="4" text-anchor="middle" class="bt">K1</text><text x="642" y="5" class="dt">krav, der ikke var opfyldt (målt)</text>
+    <use href="#art" x="880" y="-7" width="12" height="14"/><text x="898" y="5" class="dt">program (artefakt)</text>
+    <path d="M1050,-7 v14 a12,3 0 0 0 24,0 v-14" fill="#fff3d1" stroke="#b07d12"/><ellipse cx="1062" cy="-7" rx="12" ry="3" fill="#fffaf0" stroke="#b07d12"/><text x="1082" y="5" class="dt">data på disk</text>
+  </g>
+</svg>
