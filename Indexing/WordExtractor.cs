@@ -29,8 +29,9 @@ public static class WordExtractor
 
             foreach (var word in line.Split(Separators, StringSplitOptions.RemoveEmptyEntries))
             {
-                // Postgres-tekst må ikke indeholde NUL-tegn
-                words.Add(word.Contains('\0') ? word.Replace("\0", "") : word);
+                // Små bogstaver, så søgningen er uafhængig af store/små bogstaver (se ShardedSearchLogic).
+                // Postgres-tekst må ikke indeholde NUL-tegn.
+                words.Add(word.Replace("\0", "").ToLowerInvariant());
             }
         }
         words.Remove("");

@@ -60,6 +60,9 @@ namespace Shared.Search
         {
             var start = DateTime.Now;
 
+            // Indekset gemmer alle ord med små bogstaver (se WordExtractor), så søgeordene gør det samme
+            query = query.Select(w => w.ToLowerInvariant()).ToArray();
+
             // Scatter: alle shards søges samtidig. Hver opgave bruger shard'ens eksisterende
             // forbindelse eller opretter en ny - men gemmer den først, når søgningen er lykkedes.
             var current = (SearchLogic?[])_logics.Clone();
