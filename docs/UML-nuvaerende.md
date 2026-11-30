@@ -1,5 +1,7 @@
 # UML – det nuværende system (før skalering)
 
+> **3-lagsarkitektur — før og nu:** [101-arkitektur.mmd](uml-nuvaerende/101-arkitektur.mmd). Grå viser basisarkitekturen; blå viser videreudviklingen. X = flere workers, Y = opdeling i programmer, Z = søgedata fordelt på shards.
+
 > AI (Claude): lavet ud fra koden på `main`. Gennemgå diagrammerne, så I kan forklare hvert element.
 > Billederne ligger i `docs/uml-nuvaerende/`. Mermaid-kilden står sammenklappet under hvert billede.
 
@@ -223,3 +225,77 @@ flowchart TB
 3. Crawler tildeler id'er selv, selvom det hører til i databasen.
 
 Alle lag kører i **samme proces**. Skal de kunne skaleres hver for sig, skal de deles ud i separate processer (y-skalering).
+
+## 8. Systemdiagram – Kubernetes-deployment
+
+Diagrammet er bygget op som deploymentbilledet: brugere og sagsfiler står til venstre, systemets
+applikationer, indeksering og data ligger i adskilte grupper, og overvågning står for sig. De få pile viser
+kun hovedvejene gennem systemet.
+
+Den redigerbare Mermaid-kilde ligger i [8-system.mmd](uml-nuvaerende/8-system.mmd) og vises her:
+
+```mermaid
+flowchart LR
+    browser["<b>Advokat</b><br/>Browser"]
+    files[("<b>Sagsfiler</b><br/>Mails")]
+    subgraph machine["SØGESYSTEM · MINIKUBE"]
+      direction LR
+      subgraph application["APPLIKATION"]
+        direction TB
+        web["<b>WebSearch</b><br/>3 instanser<br/><small>Søgning og udleveringer</small>"]
+        intake["<b>Intake</b><br/><small>Modtager nye mails</small>"]
+      end
+      subgraph processing["INDEKSERING"]
+        direction TB
+        queue[["<b>RabbitMQ</b><br/><small>Arbejdskø</small>"]]
+        workers["<b>IndexWorker</b><br/>4 instanser"]
+        queue --> workers
+      end
+      subgraph storage["SAGSDATA"]
+        direction TB
+        subgraph shards["SØGEINDEKS · 3 SHARDS"]
+          direction LR
+          shard0[("Shard 1<br/>Postgres")]
+          shard1[("Shard 2<br/>Postgres")]
+          shard2[("Shard 3<br/>Postgres")]
+        end
+        catalog[("Katalog<br/><small>Status og shard-kort</small>")]
+      end
+      subgraph observability["DRIFT"]
+        direction TB
+        prometheus["Prometheus"]
+        grafana["Grafana"]
+        prometheus --> grafana
+      end
+      web --> shards
+      workers --> shards
+      intake --> queue
+      workers --> catalog
+    end
+    browser --> web
+    files --> intake
+    classDef person fill:#e9f2f8,stroke:#477b9e,color:#18394f,stroke-width:1.5px
+    classDef service fill:#e8f0fa,stroke:#557da9,color:#203b5c,stroke-width:1.2px
+    classDef queue fill:#fff0df,stroke:#bd8050,color:#56371f,stroke-width:1.5px
+    classDef database fill:#e7f1e9,stroke:#63876b,color:#294331,stroke-width:1.2px
+    classDef monitoring fill:#f0ebf7,stroke:#8772a1,color:#45365d,stroke-width:1px
+    class browser,files person
+    class web,intake,workers service
+    class queue queue
+    class shard0,shard1,shard2,catalog database
+    class prometheus,grafana monitoring
+    style machine fill:#ffffff,stroke:#737980,stroke-width:1.5px
+    style application fill:#f4f8fc,stroke:#b9cbe0,stroke-width:1px
+    style processing fill:#fff8f1,stroke:#e0c5a9,stroke-width:1px
+    style storage fill:#f3f8f4,stroke:#bfd0c2,stroke-width:1px
+    style observability fill:#f7f4fa,stroke:#d1c8dc,stroke-width:1px
+    style shards fill:#eaf3ec,stroke:#9fb9a4,stroke-width:1px
+    linkStyle default stroke:#5e646b,stroke-width:1.4px
+```
+
+**Skaleringsakser:** WebSearch og IndexWorker kan replikeres horisontalt (X). Søgeindekset er fordelt på tre
+selvstændige shards (Z). Kataloget holder styr på afleveringer og hvilken shard hver person tilhører.
+
+**Begrænsning:** diagrammet viser et undervisnings-/minikube-miljø på én node. Mails ligger på `hostPath`, og
+RabbitMQ bruger midlertidigt lager; løsningen kræver derfor delt fillager og persistent kø-storage, før den kan
+flyttes til et reelt multi-node driftsmiljø.

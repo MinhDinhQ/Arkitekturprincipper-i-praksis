@@ -5,10 +5,23 @@ namespace Shared
 {
     public class Paths
     {
-        // <repo>/Data/searchDBmedium.db - kan overskrives med miljøvariablen SQLITE_DATABASE
-        public static readonly string SQLITE_DATABASE =
-            Environment.GetEnvironmentVariable("SQLITE_DATABASE")
-            ?? Path.Combine(DataFolder(), "searchDBmedium.db");
+        // Lokalt: <repo>/Data/searchDBmedium.db. På hosts med read-only appfiler
+        // sættes SQLITE_DATABASE til en skrivbar sti (fx /tmp/searchDBmedium.db).
+        public static readonly string SQLITE_DATABASE = GetSqliteDatabase();
+
+        private static string GetSqliteDatabase()
+        {
+            var configured = Environment.GetEnvironmentVariable("SQLITE_DATABASE");
+            if (!string.IsNullOrWhiteSpace(configured))
+            {
+                var fullPath = Path.GetFullPath(configured);
+                var parent = Path.GetDirectoryName(fullPath);
+                if (!string.IsNullOrEmpty(parent)) Directory.CreateDirectory(parent);
+                return fullPath;
+            }
+
+            return Path.Combine(DataFolder(), "searchDBmedium.db");
+        }
 
         // set correct password
         public static readonly string POSTGRES_DATABASE =
