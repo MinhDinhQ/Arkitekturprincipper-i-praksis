@@ -1,0 +1,259 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1172" width="2000" height="1172" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<style>
+ .cn { font-size: 14px; font-weight: 700; fill: #1b2230; }
+ .ci { font-size: 14px; font-weight: 700; font-style: italic; fill: #1b2230; }
+ .cs { font-size: 11px; fill: #5b6475; }
+ .m { font-size: 11.5px; fill: #2d3443; font-family: 'JetBrains Mono', Menlo, Consolas, monospace; }
+ .ln { font-size: 11.5px; font-style: italic; fill: #3d4656; }
+ .mu { font-size: 11.5px; fill: #3d4656; font-family: 'JetBrains Mono', Menlo, Consolas, monospace; }
+ .zh { font-size: 17px; font-weight: 700; fill: #1b2230; }
+ .zs { font-size: 13px; fill: #5b6475; }
+ .halo { paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+</style>
+<defs>
+ <marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#3d4656" stroke-width="1.4"/></marker>
+ <marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L11,6 L0,12 z" fill="#ffffff" stroke="#3d4656" stroke-width="1.3"/></marker>
+ <marker id="dia" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="14" markerHeight="9" orient="auto"><path d="M1,5 L8,1 L15,5 L8,9 z" fill="#3d4656"/></marker>
+</defs>
+<rect width="2000" height="1172" fill="#ffffff"/>
+<text x="40" y="46" style="font-size:24px;font-weight:700;fill:#1b2230">Klassediagram</text>
+<text x="40" y="72" class="zs">Søgemaskinen efter skalering · de vigtigste klasser i Indexing, IndexWorker, Shared og WebSearch</text>
+<rect x="20" y="96" width="1020" height="1012" rx="12" fill="#f8fafd" stroke="#d5dde8"/>
+<rect x="1060" y="96" width="920" height="1012" rx="12" fill="#f7fbf8" stroke="#d3e3d8"/>
+<text x="40" y="124" class="zh">Indeksering</text><text x="148" y="124" class="zs">IndexWorker, Intake og fællesbiblioteket Indexing</text>
+<text x="1080" y="124" class="zh">Søgning</text><text x="1162" y="124" class="zs">Shared.Search og WebSearch</text>
+<path d="M380,190 H342" fill="none" stroke="#3d4656" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M680,190 H718" fill="none" stroke="#3d4656" stroke-width="1.4" marker-end="url(#open)"/>
+<path d="M380,256 H352 V374.0 H342" fill="none" stroke="#3d4656" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M190.0,424 V479" fill="none" stroke="#3d4656" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M530.0,270 V322" fill="none" stroke="#3d4656" stroke-width="1.4" marker-end="url(#open)"/>
+<path d="M530.0,427 V479" fill="none" stroke="#3d4656" stroke-width="1.4" marker-start="url(#dia)" marker-end="url(#open)"/>
+<path d="M530.0,601 V667" fill="none" stroke="#3d4656" stroke-width="1.4" marker-end="url(#open)"/>
+<path d="M380,385.5 H366 V727.5 H378" fill="none" stroke="#3d4656" stroke-width="1.4" marker-end="url(#open)"/>
+<path d="M680,240 H694 V375.5 H718" fill="none" stroke="#3d4656" stroke-width="1.4" marker-end="url(#open)"/>
+<path d="M680,260 H706 V746.0 H718" fill="none" stroke="#3d4656" stroke-width="1.4" marker-end="url(#open)"/>
+<path d="M870.0,324 V252" fill="none" stroke="#3d4656" stroke-width="1.4" marker-end="url(#open)"/>
+<path d="M870.0,427 V479" fill="none" stroke="#3d4656" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M870.0,877 V825" fill="none" stroke="#3d4656" stroke-width="1.4" marker-end="url(#open)"/>
+<path d="M720,937.0 H530.0 V788" fill="none" stroke="#3d4656" stroke-width="1.4" marker-end="url(#open)"/>
+<path d="M1215.0,321 V293" fill="none" stroke="#3d4656" stroke-width="1.4" stroke-dasharray="6 4"/>
+<path d="M1515.0,321 V293" fill="none" stroke="#3d4656" stroke-width="1.4" stroke-dasharray="6 4"/>
+<path d="M1835.0,321 V293" fill="none" stroke="#3d4656" stroke-width="1.4" stroke-dasharray="6 4"/>
+<path d="M1215.0,293 H1835.0" fill="none" stroke="#3d4656" stroke-width="1.4" stroke-dasharray="6 4"/>
+<path d="M1515.0,293 V268" fill="none" stroke="#3d4656" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M1080,361 H1066 V202.5 H1378" fill="none" stroke="#3d4656" stroke-width="1.4" marker-end="url(#open)"/>
+<path d="M1380,222.5 H1365 V597.5 H1352" fill="none" stroke="#3d4656" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M1650,381.0 H1698" fill="none" stroke="#3d4656" stroke-width="1.4" marker-start="url(#dia)" marker-end="url(#open)"/>
+<path d="M1835.0,407 V510" fill="none" stroke="#3d4656" stroke-width="1.4" marker-end="url(#open)"/>
+<path d="M1835.0,737 V664" fill="none" stroke="#3d4656" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M1700,788.5 H1675 V572.0 H1652" fill="none" stroke="#3d4656" stroke-width="1.4" marker-end="url(#open)"/>
+<path d="M1215.0,683 V735" fill="none" stroke="#3d4656" stroke-width="1.4" marker-start="url(#dia)" marker-end="url(#open)"/>
+<path d="M1215.0,857 V909" fill="none" stroke="#3d4656" stroke-width="1.4" marker-end="url(#open)"/>
+<rect x="40" y="150" width="300" height="117" fill="#ffffff" stroke="#2c5fa8" stroke-width="1.6"/>
+<rect x="40" y="150" width="300" height="46" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.6"/>
+<text x="190.0" y="167" text-anchor="middle" class="cs">«record»</text>
+<text x="190.0" y="186" text-anchor="middle" class="cn">IndexFileMessage</text>
+<text x="50" y="214" class="m">+Path: string</text>
+<line x1="40" y1="223" x2="340" y2="223" stroke="#2c5fa8" stroke-width="1"/>
+<text x="50" y="241" class="m">+ToBytes(): byte[]</text>
+<text x="50" y="258" class="m">+FromBytes(body): IndexFileMessage</text>
+<rect x="40" y="324" width="300" height="100" fill="#ffffff" stroke="#2c5fa8" stroke-width="1.6"/>
+<rect x="40" y="324" width="300" height="46" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.6"/>
+<text x="190.0" y="341" text-anchor="middle" class="cs">«static»</text>
+<text x="190.0" y="360" text-anchor="middle" class="cn">WordExtractor</text>
+<line x1="40" y1="397" x2="340" y2="397" stroke="#2c5fa8" stroke-width="1"/>
+<text x="50" y="415" class="m">+Extract(path): ParsedMail</text>
+<rect x="40" y="481" width="300" height="117" fill="#ffffff" stroke="#2c5fa8" stroke-width="1.6"/>
+<rect x="40" y="481" width="300" height="46" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.6"/>
+<text x="190.0" y="498" text-anchor="middle" class="cs">«record»</text>
+<text x="190.0" y="517" text-anchor="middle" class="cn">ParsedMail</text>
+<text x="50" y="545" class="m">+Words: HashSet&lt;string&gt;</text>
+<text x="50" y="562" class="m">+Person: string</text>
+<line x1="40" y1="571" x2="340" y2="571" stroke="#2c5fa8" stroke-width="1"/>
+<rect x="380" y="150" width="300" height="120" fill="#ffffff" stroke="#2c5fa8" stroke-width="1.6"/>
+<rect x="380" y="150" width="300" height="32" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.6"/>
+<text x="530.0" y="171" text-anchor="middle" class="cn">IndexingService</text>
+<text x="390" y="200" class="m">+MaxAttempts: int = 3</text>
+<text x="390" y="217" class="m">-_indexed, _failed: long</text>
+<line x1="380" y1="226" x2="680" y2="226" stroke="#2c5fa8" stroke-width="1"/>
+<text x="390" y="244" class="m">#ExecuteAsync(ct): Task</text>
+<text x="390" y="261" class="m">-HandleAsync(channel, ea): Task</text>
+<rect x="380" y="324" width="300" height="103" fill="#ffffff" stroke="#2c5fa8" stroke-width="1.6"/>
+<rect x="380" y="324" width="300" height="32" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.6"/>
+<text x="530.0" y="345" text-anchor="middle" class="cn">ShardSet</text>
+<text x="390" y="374" class="m">-_stores: Dictionary&lt;string, ShardStore&gt;</text>
+<text x="390" y="391" class="m">+Definitions: IReadOnlyList&lt;Shard&gt;</text>
+<line x1="380" y1="400" x2="680" y2="400" stroke="#2c5fa8" stroke-width="1"/>
+<text x="390" y="418" class="m">+this[name]: ShardStore</text>
+<rect x="380" y="481" width="300" height="120" fill="#ffffff" stroke="#2c5fa8" stroke-width="1.6"/>
+<rect x="380" y="481" width="300" height="32" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.6"/>
+<text x="530.0" y="502" text-anchor="middle" class="cn">ShardStore</text>
+<text x="390" y="531" class="m">+Shard: Shard</text>
+<line x1="380" y1="540" x2="680" y2="540" stroke="#2c5fa8" stroke-width="1"/>
+<text x="390" y="558" class="m">+IndexDocument(path, words, …): bool</text>
+<text x="390" y="575" class="m">+DeleteDocuments(paths): int</text>
+<text x="390" y="592" class="m">+DocumentCount(): long</text>
+<rect x="380" y="669" width="300" height="117" fill="#ffffff" stroke="#2c5fa8" stroke-width="1.6"/>
+<rect x="380" y="669" width="300" height="46" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.6"/>
+<text x="530.0" y="686" text-anchor="middle" class="cs">«record»</text>
+<text x="530.0" y="705" text-anchor="middle" class="cn">Shard</text>
+<text x="390" y="733" class="m">+Name: string</text>
+<text x="390" y="750" class="m">+ConnectionString: string</text>
+<line x1="380" y1="759" x2="680" y2="759" stroke="#2c5fa8" stroke-width="1"/>
+<rect x="720" y="150" width="300" height="100" fill="#ffffff" stroke="#2c5fa8" stroke-width="1.6"/>
+<rect x="720" y="150" width="300" height="46" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.6"/>
+<text x="870.0" y="167" text-anchor="middle" class="cs">«record»</text>
+<text x="870.0" y="186" text-anchor="middle" class="cn">WorkerInfo</text>
+<text x="730" y="214" class="m">+Name: string</text>
+<line x1="720" y1="223" x2="1020" y2="223" stroke="#2c5fa8" stroke-width="1"/>
+<rect x="720" y="324" width="300" height="103" fill="#ffffff" stroke="#2c5fa8" stroke-width="1.6"/>
+<rect x="720" y="324" width="300" height="32" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.6"/>
+<text x="870.0" y="345" text-anchor="middle" class="cn">WorkerMetrics</text>
+<line x1="720" y1="383" x2="1020" y2="383" stroke="#2c5fa8" stroke-width="1"/>
+<text x="730" y="401" class="m">+Indexed(result, duration)</text>
+<text x="730" y="418" class="m">+Failed(final: bool)</text>
+<rect x="720" y="481" width="300" height="134" fill="#ffffff" stroke="#2c5fa8" stroke-width="1.6"/>
+<rect x="720" y="481" width="300" height="46" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.6"/>
+<text x="870.0" y="498" text-anchor="middle" class="cs">«record»</text>
+<text x="870.0" y="517" text-anchor="middle" class="cn">IndexResult</text>
+<text x="730" y="545" class="m">+IsNew: bool</text>
+<text x="730" y="562" class="m">+LagSeconds: double</text>
+<text x="730" y="579" class="m">+Shard: string</text>
+<line x1="720" y1="588" x2="1020" y2="588" stroke="#2c5fa8" stroke-width="1"/>
+<rect x="720" y="669" width="300" height="154" fill="#ffffff" stroke="#2c5fa8" stroke-width="1.6"/>
+<rect x="720" y="669" width="300" height="32" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.6"/>
+<text x="870.0" y="690" text-anchor="middle" class="cn">CatalogStore</text>
+<line x1="720" y1="728" x2="1020" y2="728" stroke="#2c5fa8" stroke-width="1"/>
+<text x="730" y="746" class="m">+ShardFor(person, shards): string</text>
+<text x="730" y="763" class="m">+RegisterDelivered(paths, name): List</text>
+<text x="730" y="780" class="m">+MarkIndexed(path, person, shard): double</text>
+<text x="730" y="797" class="m">+RecordFailure(path, error, max): bool</text>
+<text x="730" y="814" class="m">+PendingPaths(olderThan): List</text>
+<rect x="720" y="877" width="300" height="120" fill="#ffffff" stroke="#2c5fa8" stroke-width="1.6"/>
+<rect x="720" y="877" width="300" height="32" fill="#e8effa" stroke="#2c5fa8" stroke-width="1.6"/>
+<text x="870.0" y="898" text-anchor="middle" class="cn">DeliveryPublisher</text>
+<line x1="720" y1="936" x2="1020" y2="936" stroke="#2c5fa8" stroke-width="1"/>
+<text x="730" y="954" class="m">+DeliverAsync(name, folders): Task</text>
+<text x="730" y="971" class="m">+ResumeStuckAsync(minAge): Task</text>
+<text x="730" y="988" class="m">+DeleteDelivery(name): int</text>
+<rect x="1380" y="150" width="270" height="117" fill="#ffffff" stroke="#2f7d4f" stroke-width="1.6"/>
+<rect x="1380" y="150" width="270" height="46" fill="#e8f3ec" stroke="#2f7d4f" stroke-width="1.6"/>
+<text x="1515.0" y="167" text-anchor="middle" class="cs">«interface»</text>
+<text x="1515.0" y="186" text-anchor="middle" class="ci">ISearchLogic</text>
+<line x1="1380" y1="223" x2="1650" y2="223" stroke="#2f7d4f" stroke-width="1"/>
+<text x="1390" y="241" class="m">+Search(query, max): SearchResult</text>
+<text x="1390" y="258" class="m">+Description: string</text>
+<rect x="1080" y="321" width="270" height="137" fill="#ffffff" stroke="#2f7d4f" stroke-width="1.6"/>
+<rect x="1080" y="321" width="270" height="32" fill="#e8f3ec" stroke="#2f7d4f" stroke-width="1.6"/>
+<text x="1215.0" y="342" text-anchor="middle" class="cn">CachedSearchLogic</text>
+<text x="1090" y="371" class="m">-inner: ISearchLogic</text>
+<text x="1090" y="388" class="m">-cache: IDistributedCache</text>
+<text x="1090" y="405" class="m">+Ttl: TimeSpan = 30 s</text>
+<text x="1090" y="422" class="m">+LastFromCache: bool</text>
+<line x1="1080" y1="431" x2="1350" y2="431" stroke="#2f7d4f" stroke-width="1"/>
+<text x="1090" y="449" class="m">+Search(query, maxAmount)</text>
+<rect x="1380" y="321" width="270" height="120" fill="#ffffff" stroke="#2f7d4f" stroke-width="1.6"/>
+<rect x="1380" y="321" width="270" height="32" fill="#e8f3ec" stroke="#2f7d4f" stroke-width="1.6"/>
+<text x="1515.0" y="342" text-anchor="middle" class="cn">ShardedSearchLogic</text>
+<text x="1390" y="371" class="m">+Timeout: TimeSpan = 2 s</text>
+<text x="1390" y="388" class="m">-_definitions: IReadOnlyList&lt;Shard&gt;</text>
+<text x="1390" y="405" class="m">-_logics: SearchLogic?[]</text>
+<line x1="1380" y1="414" x2="1650" y2="414" stroke="#2f7d4f" stroke-width="1"/>
+<text x="1390" y="432" class="m">+Search(query, maxAmount)</text>
+<rect x="1700" y="321" width="270" height="86" fill="#ffffff" stroke="#2f7d4f" stroke-width="1.6"/>
+<rect x="1700" y="321" width="270" height="32" fill="#e8f3ec" stroke="#2f7d4f" stroke-width="1.6"/>
+<text x="1835.0" y="342" text-anchor="middle" class="cn">SearchLogic</text>
+<text x="1710" y="371" class="m">-mDatabase: IDatabase</text>
+<line x1="1700" y1="380" x2="1970" y2="380" stroke="#2f7d4f" stroke-width="1"/>
+<text x="1710" y="398" class="m">+Search(query, maxAmount)</text>
+<rect x="1080" y="512" width="270" height="171" fill="#ffffff" stroke="#2f7d4f" stroke-width="1.6"/>
+<rect x="1080" y="512" width="270" height="32" fill="#e8f3ec" stroke="#2f7d4f" stroke-width="1.6"/>
+<text x="1215.0" y="533" text-anchor="middle" class="cn">SearchResult</text>
+<text x="1090" y="562" class="m">+Query: string[]</text>
+<text x="1090" y="579" class="m">+Hits: int</text>
+<text x="1090" y="596" class="m">+DocumentHits: List&lt;DocumentHit&gt;</text>
+<text x="1090" y="613" class="m">+FailedShards: List&lt;string&gt;</text>
+<text x="1090" y="630" class="m">+IsPartial: bool</text>
+<text x="1090" y="647" class="m">+TimeUsed: TimeSpan</text>
+<line x1="1080" y1="656" x2="1350" y2="656" stroke="#2f7d4f" stroke-width="1"/>
+<rect x="1380" y="512" width="270" height="120" fill="#ffffff" stroke="#2f7d4f" stroke-width="1.6"/>
+<rect x="1380" y="512" width="270" height="32" fill="#e8f3ec" stroke="#2f7d4f" stroke-width="1.6"/>
+<text x="1515.0" y="533" text-anchor="middle" class="cn">WordCache</text>
+<text x="1390" y="562" class="m">-_known: ConcurrentDictionary</text>
+<text x="1390" y="579" class="m">+UnknownTtl: TimeSpan = 30 s</text>
+<line x1="1380" y1="588" x2="1650" y2="588" stroke="#2f7d4f" stroke-width="1"/>
+<text x="1390" y="606" class="m">+For(shardName): WordCache</text>
+<text x="1390" y="623" class="m">+GetWordIds(query, …): List&lt;int&gt;</text>
+<rect x="1700" y="512" width="270" height="151" fill="#ffffff" stroke="#2f7d4f" stroke-width="1.6"/>
+<rect x="1700" y="512" width="270" height="46" fill="#e8f3ec" stroke="#2f7d4f" stroke-width="1.6"/>
+<text x="1835.0" y="529" text-anchor="middle" class="cs">«interface»</text>
+<text x="1835.0" y="548" text-anchor="middle" class="ci">IDatabase</text>
+<line x1="1700" y1="585" x2="1970" y2="585" stroke="#2f7d4f" stroke-width="1"/>
+<text x="1710" y="603" class="m">+GetWordIds(query, out ignored)</text>
+<text x="1710" y="620" class="m">+GetDocuments(wordIds)</text>
+<text x="1710" y="637" class="m">+GetDocDetails(docId): BEDocument</text>
+<text x="1710" y="654" class="m">+getMissing(docId, wordIds)</text>
+<rect x="1080" y="737" width="270" height="120" fill="#ffffff" stroke="#2f7d4f" stroke-width="1.6"/>
+<rect x="1080" y="737" width="270" height="32" fill="#e8f3ec" stroke="#2f7d4f" stroke-width="1.6"/>
+<text x="1215.0" y="758" text-anchor="middle" class="cn">DocumentHit</text>
+<text x="1090" y="787" class="m">+Document: BEDocument</text>
+<text x="1090" y="804" class="m">+NoOfHits: int</text>
+<text x="1090" y="821" class="m">+Missing: List&lt;string&gt;</text>
+<line x1="1080" y1="830" x2="1350" y2="830" stroke="#2f7d4f" stroke-width="1"/>
+<rect x="1700" y="737" width="270" height="103" fill="#ffffff" stroke="#2f7d4f" stroke-width="1.6"/>
+<rect x="1700" y="737" width="270" height="32" fill="#e8f3ec" stroke="#2f7d4f" stroke-width="1.6"/>
+<text x="1835.0" y="758" text-anchor="middle" class="cn">DatabasePostgres</text>
+<text x="1710" y="787" class="m">-_connection: NpgsqlConnection</text>
+<text x="1710" y="804" class="m">-_wordCache: WordCache</text>
+<line x1="1700" y1="813" x2="1970" y2="813" stroke="#2f7d4f" stroke-width="1"/>
+<rect x="1080" y="911" width="270" height="137" fill="#ffffff" stroke="#2f7d4f" stroke-width="1.6"/>
+<rect x="1080" y="911" width="270" height="32" fill="#e8f3ec" stroke="#2f7d4f" stroke-width="1.6"/>
+<text x="1215.0" y="932" text-anchor="middle" class="cn">BEDocument</text>
+<text x="1090" y="961" class="m">+mId: int</text>
+<text x="1090" y="978" class="m">+mUrl: string</text>
+<text x="1090" y="995" class="m">+mIdxTime: string</text>
+<text x="1090" y="1012" class="m">+mCreationTime: string</text>
+<line x1="1080" y1="1021" x2="1350" y2="1021" stroke="#2f7d4f" stroke-width="1"/>
+<text x="360.0" y="184" text-anchor="middle" class="ln halo">«use»</text>
+<text x="700.0" y="184" text-anchor="middle" class="ln halo">info</text>
+<text x="714" y="206" text-anchor="end" class="mu halo">1</text>
+<text x="348" y="315.0" text-anchor="end" class="ln halo">«use»</text>
+<text x="198.0" y="456.5" text-anchor="start" class="ln halo">«create»</text>
+<text x="538.0" y="301.0" text-anchor="start" class="ln halo">shards</text>
+<text x="522.0" y="318" text-anchor="end" class="mu halo">1</text>
+<text x="538.0" y="458.0" text-anchor="start" class="ln halo">_stores</text>
+<text x="522.0" y="475" text-anchor="end" class="mu halo">1..*</text>
+<text x="538.0" y="639.0" text-anchor="start" class="ln halo">Shard</text>
+<text x="522.0" y="663" text-anchor="end" class="mu halo">1</text>
+<text x="360" y="697.5" text-anchor="end" class="ln halo">Definitions</text>
+<text x="374" y="719.5" text-anchor="end" class="mu halo">1..*</text>
+<text x="690" y="300" text-anchor="end" class="ln halo">metrics</text>
+<text x="700" y="659" text-anchor="end" class="ln halo">catalog</text>
+<text x="714" y="762.0" text-anchor="end" class="mu halo">1</text>
+<text x="878.0" y="291.0" text-anchor="start" class="ln halo">info</text>
+<text x="878.0" y="458.0" text-anchor="start" class="ln halo">«use»</text>
+<text x="878.0" y="854.0" text-anchor="start" class="ln halo">catalog</text>
+<text x="862.0" y="839" text-anchor="end" class="mu halo">1</text>
+<text x="538.0" y="931.0" text-anchor="start" class="ln halo">shards</text>
+<text x="538.0" y="802" text-anchor="start" class="mu halo">0..*</text>
+<text x="1074" y="196.5" text-anchor="start" class="ln halo">inner (decorator)</text>
+<text x="1374" y="218.5" text-anchor="end" class="mu halo">1</text>
+<text x="1358" y="502" text-anchor="end" class="ln halo">«returnerer»</text>
+<text x="1675.0" y="373.0" text-anchor="middle" class="ln halo">_logics</text>
+<text x="1675.0" y="401.0" text-anchor="middle" class="mu halo">0..*</text>
+<text x="1843.0" y="463.5" text-anchor="start" class="ln halo">mDatabase</text>
+<text x="1827.0" y="506" text-anchor="end" class="mu halo">1</text>
+<text x="1680" y="680.25" text-anchor="start" class="ln halo">_wordCache</text>
+<text x="1656" y="564.0" text-anchor="start" class="mu halo">0..1</text>
+<text x="1223.0" y="714.0" text-anchor="start" class="ln halo">DocumentHits</text>
+<text x="1207.0" y="731" text-anchor="end" class="mu halo">0..*</text>
+<text x="1223.0" y="888.0" text-anchor="start" class="ln halo">Document</text>
+<text x="1207.0" y="905" text-anchor="end" class="mu halo">1</text>
+<g transform="translate(40,1138)">
+<line x1="0" y1="0" x2="36" y2="0" stroke="#3d4656" stroke-width="1.4" marker-end="url(#open)"/><text x="44" y="4" class="zs">association (kender)</text>
+<line x1="200" y1="0" x2="236" y2="0" stroke="#3d4656" stroke-width="1.4" marker-start="url(#dia)" marker-end="url(#open)"/><text x="244" y="4" class="zs">komposition (ejer og opretter)</text>
+<line x1="450" y1="0" x2="486" y2="0" stroke="#3d4656" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/><text x="494" y="4" class="zs">afhængighed («use», «create»)</text>
+<line x1="700" y1="0" x2="740" y2="0" stroke="#3d4656" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#tri)"/><text x="748" y="4" class="zs">implementerer interface</text>
+<text x="940" y="4" class="zs">+ public · − private · # protected · kursiv = interface · 1, 0..*, 1..* = multiplicitet</text>
+</g>
+</svg>
