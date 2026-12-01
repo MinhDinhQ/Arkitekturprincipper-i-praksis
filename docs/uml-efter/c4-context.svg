@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 860" width="1320" height="860" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<style>
+ .w17 { font-size: 17px; font-weight: 700; fill: #ffffff; }
+ .wt { font-size: 12px; fill: #dceafa; }
+ .wd { font-size: 13px; fill: #ffffff; }
+ .d16 { font-size: 16px; font-weight: 700; fill: #0b2a4a; }
+ .dt { font-size: 11.5px; fill: #1f4a75; }
+ .dd { font-size: 12.5px; fill: #0b2a4a; }
+ .rel { font-size: 12.5px; font-weight: 600; fill: #3d4656; }
+ .relt { font-size: 11.5px; fill: #5b6475; }
+ .halo { paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+ .e { fill: none; stroke: #707070; stroke-width: 1.7; stroke-dasharray: 7 5; }
+ .sub { font-size: 14px; fill: #5b6475; }
+ .bl { font-size: 15px; font-weight: 700; fill: #3d4656; }
+ .lg { font-size: 12.5px; fill: #2d3443; }
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#707070"/></marker></defs>
+<rect width="1320" height="860" fill="#ffffff"/>
+<text x="40" y="46" style="font-size:24px;font-weight:700;fill:#1b2230">C4 System Context-diagram</text>
+<text x="40" y="72" class="sub">Søgemaskinen til e-discovery set udefra: hvem bruger den, og hvad den er afhængig af</text>
+<circle cx="330" cy="126" r="26" fill="#08427B"/>
+<rect x="230" y="154" width="200" height="116" rx="40" fill="#08427B"/>
+<text x="330" y="188" text-anchor="middle" class="w17">Advokat</text>
+<text x="330" y="206" text-anchor="middle" class="wt">[Person]</text>
+<text x="330" y="228" text-anchor="middle" class="wd">søger efter beviser</text>
+<text x="330" y="246" text-anchor="middle" class="wd">i en sag</text>
+<circle cx="990" cy="126" r="26" fill="#08427B"/>
+<rect x="890" y="154" width="200" height="116" rx="40" fill="#08427B"/>
+<text x="990" y="188" text-anchor="middle" class="w17">Sagsbehandler / drift</text>
+<text x="990" y="206" text-anchor="middle" class="wt">[Person]</text>
+<text x="990" y="228" text-anchor="middle" class="wd">afleverer udleveringer</text>
+<text x="990" y="246" text-anchor="middle" class="wd">og overvåger driften</text>
+<rect x="460" y="380" width="400" height="170" rx="8" fill="#1168BD" stroke="#3C7FC0"/>
+<text x="660.0" y="434.0" text-anchor="middle" class="w17">Søgemaskine til e-discovery</text>
+<text x="660.0" y="452.0" text-anchor="middle" class="wt">[Software System]</text>
+<text x="660.0" y="474.0" text-anchor="middle" class="wd">Indekserer modpartens udleverede</text>
+<text x="660.0" y="492.0" text-anchor="middle" class="wd">mails og gør dem søgbare for</text>
+<text x="660.0" y="510.0" text-anchor="middle" class="wd">advokaterne i sagen</text>
+<rect x="460" y="650" width="400" height="130" rx="8" fill="#8a8f98" stroke="#6b7078"/>
+<text x="660.0" y="693.0" text-anchor="middle" class="w17">Modpartens udlevering</text>
+<text x="660.0" y="711.0" text-anchor="middle" class="wt">[Eksternt: mailfiler]</text>
+<text x="660.0" y="733.0" text-anchor="middle" class="wd">Enron-mails (.txt) pr. mailboks,</text>
+<text x="660.0" y="751.0" text-anchor="middle" class="wd">afleveret i portioner</text>
+<path class="e" d="M330,270 V465 H456" marker-end="url(#a)"/>
+<path class="e" d="M990,270 V465 H864" marker-end="url(#a)"/>
+<path class="e" d="M660,550 V646" marker-end="url(#a)"/>
+<path class="e" d="M1060,270 V715 H864" marker-end="url(#a)"/>
+<text x="40" y="820" class="relt">Niveau 1 af 4 i C4. Næste niveau (Container) åbner kassen "Søgemaskine til e-discovery".</text>
+<text x="40" y="846" class="lg" style="font-weight:700">Forklaring:</text>
+<rect x="132" y="833" width="22" height="16" rx="3" fill="#08427B"/>
+<text x="162" y="846" class="lg">person</text>
+<rect x="231.2" y="833" width="22" height="16" rx="3" fill="#1168BD"/>
+<text x="261.2" y="846" class="lg">vores system</text>
+<rect x="373.6" y="833" width="22" height="16" rx="3" fill="#8a8f98"/>
+<text x="403.6" y="846" class="lg">eksternt</text>
+<line x1="487.20000000000005" y1="841" x2="523.2" y2="841" class="e" marker-end="url(#a)"/>
+<text x="531.2" y="846" class="lg">bruger [teknologi]</text>
+<text x="340" y="330" text-anchor="start" class="rel halo">Søger i mails og læser dem</text>
+<text x="340" y="346" text-anchor="start" class="relt halo">[HTTPS, browser]</text>
+<text x="980" y="330" text-anchor="end" class="rel halo">Afleverer udleveringer og</text>
+<text x="980" y="346" text-anchor="end" class="relt halo">[browser / kubectl]</text>
+<text x="980" y="364" text-anchor="end" class="rel halo">følger indekseringen</text>
+<text x="670" y="592" text-anchor="start" class="rel halo">Læser mails fra</text>
+<text x="670" y="608" text-anchor="start" class="relt halo">[filer, read-only]</text>
+<text x="1070" y="600" text-anchor="start" class="rel halo">Lægger udleveringen klar</text>
+<text x="1070" y="616" text-anchor="start" class="relt halo">[fil-kopi]</text>
+</svg>

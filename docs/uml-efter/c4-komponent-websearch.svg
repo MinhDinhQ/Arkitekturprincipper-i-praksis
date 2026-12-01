@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1140" width="1680" height="1140" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<style>
+ .w17 { font-size: 17px; font-weight: 700; fill: #ffffff; }
+ .wt { font-size: 12px; fill: #dceafa; }
+ .wd { font-size: 13px; fill: #ffffff; }
+ .d16 { font-size: 16px; font-weight: 700; fill: #0b2a4a; }
+ .dt { font-size: 11.5px; fill: #1f4a75; }
+ .dd { font-size: 12.5px; fill: #0b2a4a; }
+ .rel { font-size: 12.5px; font-weight: 600; fill: #3d4656; }
+ .relt { font-size: 11.5px; fill: #5b6475; }
+ .halo { paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+ .e { fill: none; stroke: #707070; stroke-width: 1.7; stroke-dasharray: 7 5; }
+ .sub { font-size: 14px; fill: #5b6475; }
+ .bl { font-size: 15px; font-weight: 700; fill: #3d4656; }
+ .lg { font-size: 12.5px; fill: #2d3443; }
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#707070"/></marker></defs>
+<rect width="1680" height="1140" fill="#ffffff"/>
+<text x="40" y="46" style="font-size:24px;font-weight:700;fill:#1b2230">C4 Component-diagram · WebSearch</text>
+<text x="40" y="72" class="sub">Hvad der sker inde i én WebSearch-container: søgning og aflevering</text>
+<circle cx="380" cy="116" r="26" fill="#08427B"/>
+<rect x="280" y="144" width="200" height="116" rx="40" fill="#08427B"/>
+<text x="380" y="178" text-anchor="middle" class="w17">Advokat</text>
+<text x="380" y="196" text-anchor="middle" class="wt">[Person]</text>
+<text x="380" y="218" text-anchor="middle" class="wd">søger i sagen</text>
+<circle cx="940" cy="116" r="26" fill="#08427B"/>
+<rect x="840" y="144" width="200" height="116" rx="40" fill="#08427B"/>
+<text x="940" y="178" text-anchor="middle" class="w17">Sagsbehandler / drift</text>
+<text x="940" y="196" text-anchor="middle" class="wt">[Person]</text>
+<text x="940" y="218" text-anchor="middle" class="wd">afleverer udleveringer</text>
+<rect x="560" y="120" width="220" height="110" rx="8" fill="#8a8f98" stroke="#6b7078"/>
+<text x="670.0" y="162.0" text-anchor="middle" class="w17">/data/sag</text>
+<text x="670.0" y="180.0" text-anchor="middle" class="wt">[Volume: hostPath]</text>
+<text x="670.0" y="202.0" text-anchor="middle" class="wd">mailfiler, read-only</text>
+<rect x="220" y="300" width="1160" height="610" rx="10" fill="none" stroke="#9aa3b2" stroke-width="1.6" stroke-dasharray="10 6"/>
+<text x="1360" y="880" text-anchor="end" class="bl">WebSearch</text>
+<text x="1360" y="898" text-anchor="end" class="relt">[Container: ASP.NET Blazor Server · 3 ens kopier]</text>
+<rect x="260" y="340" width="240" height="120" rx="8" fill="#85BBF0" stroke="#5d9bd8"/>
+<text x="380.0" y="378.0" text-anchor="middle" class="d16">Søgning</text>
+<text x="380.0" y="396.0" text-anchor="middle" class="dt">[Component: Home.razor]</text>
+<text x="380.0" y="418.0" text-anchor="middle" class="dd">søgefelt, resultater</text>
+<text x="380.0" y="436.0" text-anchor="middle" class="dd">og mailvisning</text>
+<rect x="540" y="340" width="240" height="120" rx="8" fill="#85BBF0" stroke="#5d9bd8"/>
+<text x="660.0" y="378.0" text-anchor="middle" class="d16">MailReader</text>
+<text x="660.0" y="396.0" text-anchor="middle" class="dt">[Component: statisk klasse]</text>
+<text x="660.0" y="418.0" text-anchor="middle" class="dd">læser mail, laver</text>
+<text x="660.0" y="436.0" text-anchor="middle" class="dd">uddrag og fremhævning</text>
+<rect x="820" y="340" width="240" height="120" rx="8" fill="#85BBF0" stroke="#5d9bd8"/>
+<text x="940.0" y="378.0" text-anchor="middle" class="d16">Udleveringer</text>
+<text x="940.0" y="396.0" text-anchor="middle" class="dt">[Component: Razor-side]</text>
+<text x="940.0" y="418.0" text-anchor="middle" class="dd">aflever, slet og</text>
+<text x="940.0" y="436.0" text-anchor="middle" class="dd">vis status</text>
+<rect x="1100" y="340" width="240" height="120" rx="8" fill="#85BBF0" stroke="#5d9bd8"/>
+<text x="1220.0" y="378.0" text-anchor="middle" class="d16">DeliveryPublisher</text>
+<text x="1220.0" y="396.0" text-anchor="middle" class="dt">[Component: Indexing]</text>
+<text x="1220.0" y="418.0" text-anchor="middle" class="dd">finder mails, registrerer</text>
+<text x="1220.0" y="436.0" text-anchor="middle" class="dd">dem og lægger dem i kø</text>
+<rect x="260" y="510" width="240" height="120" rx="8" fill="#85BBF0" stroke="#5d9bd8"/>
+<text x="380.0" y="557.0" text-anchor="middle" class="d16">CachedSearchLogic</text>
+<text x="380.0" y="575.0" text-anchor="middle" class="dt">[Component: decorator]</text>
+<text x="380.0" y="597.0" text-anchor="middle" class="dd">resultat-cache i 30 s</text>
+<rect x="540" y="510" width="240" height="120" rx="8" fill="#85BBF0" stroke="#5d9bd8"/>
+<text x="660.0" y="548.0" text-anchor="middle" class="d16">SearchMetrics</text>
+<text x="660.0" y="566.0" text-anchor="middle" class="dt">[Component: OpenTelemetry]</text>
+<text x="660.0" y="588.0" text-anchor="middle" class="dd">søgetid og cache-andel</text>
+<text x="660.0" y="606.0" text-anchor="middle" class="dd">på /metrics</text>
+<rect x="820" y="510" width="240" height="120" rx="8" fill="#85BBF0" stroke="#5d9bd8"/>
+<text x="940.0" y="548.0" text-anchor="middle" class="d16">CatalogStore</text>
+<text x="940.0" y="566.0" text-anchor="middle" class="dt">[Component: Npgsql]</text>
+<text x="940.0" y="588.0" text-anchor="middle" class="dd">statusliste og</text>
+<text x="940.0" y="606.0" text-anchor="middle" class="dd">registrering</text>
+<rect x="260" y="680" width="240" height="120" rx="8" fill="#85BBF0" stroke="#5d9bd8"/>
+<text x="380.0" y="718.0" text-anchor="middle" class="d16">ShardedSearchLogic</text>
+<text x="380.0" y="736.0" text-anchor="middle" class="dt">[Component: Shared.Search]</text>
+<text x="380.0" y="758.0" text-anchor="middle" class="dd">søger alle shards</text>
+<text x="380.0" y="776.0" text-anchor="middle" class="dd">parallelt og fletter</text>
+<rect x="30" y="510" width="160" height="120" rx="8" fill="#438DD5" stroke="#3C7FC0"/>
+<text x="110.0" y="548.0" text-anchor="middle" class="w17">Redis</text>
+<text x="110.0" y="566.0" text-anchor="middle" class="wt">[Container: cache]</text>
+<text x="110.0" y="588.0" text-anchor="middle" class="wd">fælles for</text>
+<text x="110.0" y="606.0" text-anchor="middle" class="wd">alle web-pods</text>
+<rect x="1450" y="340" width="200" height="120" rx="8" fill="#438DD5" stroke="#3C7FC0"/>
+<text x="1550.0" y="387.0" text-anchor="middle" class="w17">RabbitMQ</text>
+<text x="1550.0" y="405.0" text-anchor="middle" class="wt">[Container: kø]</text>
+<text x="1550.0" y="427.0" text-anchor="middle" class="wd">index-files</text>
+<path d="M260,982 v86 a120.0,12 0 0 0 240,0 v-86" fill="#438DD5" stroke="#3C7FC0"/>
+<ellipse cx="380.0" cy="982" rx="120.0" ry="12" fill="#5d9fe0" stroke="#3C7FC0"/>
+<text x="380.0" y="1018.0" text-anchor="middle" class="w17">Shard × 3</text>
+<text x="380.0" y="1036.0" text-anchor="middle" class="wt">[Container: PostgreSQL]</text>
+<text x="380.0" y="1058.0" text-anchor="middle" class="wd">søgeindeks</text>
+<rect x="540" y="970" width="240" height="110" rx="8" fill="#438DD5" stroke="#3C7FC0"/>
+<text x="660.0" y="1012.0" text-anchor="middle" class="w17">Prometheus</text>
+<text x="660.0" y="1030.0" text-anchor="middle" class="wt">[Container: metrikker]</text>
+<text x="660.0" y="1052.0" text-anchor="middle" class="wd">henter hvert 5. s</text>
+<path d="M820,982 v86 a120.0,12 0 0 0 240,0 v-86" fill="#438DD5" stroke="#3C7FC0"/>
+<ellipse cx="940.0" cy="982" rx="120.0" ry="12" fill="#5d9fe0" stroke="#3C7FC0"/>
+<text x="940.0" y="1018.0" text-anchor="middle" class="w17">Katalog</text>
+<text x="940.0" y="1036.0" text-anchor="middle" class="wt">[Container: PostgreSQL]</text>
+<text x="940.0" y="1058.0" text-anchor="middle" class="wd">statusliste + shard-kort</text>
+<path class="e" d="M380,260 V336" marker-end="url(#a)"/>
+<path class="e" d="M940,260 V336" marker-end="url(#a)"/>
+<path class="e" d="M500,400 H536" marker-end="url(#a)"/>
+<path class="e" d="M660,340 V234" marker-end="url(#a)"/>
+<path class="e" d="M380,460 V506" marker-end="url(#a)"/>
+<path class="e" d="M500,570 H536" marker-end="url(#a)"/>
+<path class="e" d="M260,570 H194" marker-end="url(#a)"/>
+<path class="e" d="M380,630 V676" marker-end="url(#a)"/>
+<path class="e" d="M380,800 V966" marker-end="url(#a)"/>
+<path class="e" d="M660,966 V634" marker-end="url(#a)"/>
+<path class="e" d="M1060,400 H1096" marker-end="url(#a)"/>
+<path class="e" d="M940,460 V506" marker-end="url(#a)"/>
+<path class="e" d="M1220,460 V570 H1064" marker-end="url(#a)"/>
+<path class="e" d="M1340,400 H1446" marker-end="url(#a)"/>
+<path class="e" d="M940,630 V966" marker-end="url(#a)"/>
+<text x="40" y="1122" class="lg" style="font-weight:700">Forklaring:</text>
+<rect x="132" y="1109" width="22" height="16" rx="3" fill="#08427B"/>
+<text x="162" y="1122" class="lg">person</text>
+<rect x="231.2" y="1109" width="22" height="16" rx="3" fill="#438DD5"/>
+<text x="261.2" y="1122" class="lg">container</text>
+<rect x="352.0" y="1109" width="22" height="16" rx="3" fill="#85BBF0"/>
+<text x="382.0" y="1122" class="lg">komponent</text>
+<rect x="472.8" y="1109" width="22" height="16" rx="3" fill="#8a8f98"/>
+<text x="502.8" y="1122" class="lg">lager</text>
+<line x1="564.8" y1="1117" x2="600.8" y2="1117" class="e" marker-end="url(#a)"/>
+<text x="608.8" y="1122" class="lg">bruger [teknologi]</text>
+<text x="390" y="290" text-anchor="start" class="rel halo">Søger</text>
+<text x="390" y="306" text-anchor="start" class="relt halo">[HTTPS + WebSocket]</text>
+<text x="950" y="290" text-anchor="start" class="rel halo">Afleverer</text>
+<text x="950" y="306" text-anchor="start" class="relt halo">[HTTPS + WebSocket]</text>
+<text x="518" y="390" text-anchor="middle" class="rel halo">Viser</text>
+<text x="670" y="284" text-anchor="start" class="rel halo">Læser mailfil</text>
+<text x="670" y="300" text-anchor="start" class="relt halo">[fil]</text>
+<text x="390" y="488" text-anchor="start" class="rel halo">Søger</text>
+<text x="518" y="560" text-anchor="middle" class="rel halo">Måler</text>
+<text x="110" y="486" text-anchor="middle" class="rel halo">Læser / gemmer</text>
+<text x="110" y="502" text-anchor="middle" class="relt halo">[RESP :6379]</text>
+<text x="390" y="658" text-anchor="start" class="rel halo">Ved cache-miss</text>
+<text x="390" y="930" text-anchor="start" class="rel halo">Søger</text>
+<text x="390" y="946" text-anchor="start" class="relt halo">[SQL :5432, parallelt]</text>
+<text x="670" y="930" text-anchor="start" class="rel halo">Henter /metrics</text>
+<text x="670" y="946" text-anchor="start" class="relt halo">[HTTP]</text>
+<text x="1078" y="390" text-anchor="middle" class="rel halo">Kalder</text>
+<text x="950" y="488" text-anchor="start" class="rel halo">Læser status</text>
+<text x="1230" y="520" text-anchor="start" class="rel halo">Registrerer mails</text>
+<text x="1393" y="386" text-anchor="middle" class="rel halo">Én besked pr. mail</text>
+<text x="1393" y="402" text-anchor="middle" class="relt halo">[AMQP]</text>
+<text x="950" y="930" text-anchor="start" class="rel halo">Læser og skriver</text>
+<text x="950" y="946" text-anchor="start" class="relt halo">[SQL]</text>
+</svg>

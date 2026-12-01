@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 1050" width="1520" height="1050" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<style>
+ .w17 { font-size: 17px; font-weight: 700; fill: #ffffff; }
+ .wt { font-size: 12px; fill: #dceafa; }
+ .wd { font-size: 13px; fill: #ffffff; }
+ .d16 { font-size: 16px; font-weight: 700; fill: #0b2a4a; }
+ .dt { font-size: 11.5px; fill: #1f4a75; }
+ .dd { font-size: 12.5px; fill: #0b2a4a; }
+ .rel { font-size: 12.5px; font-weight: 600; fill: #3d4656; }
+ .relt { font-size: 11.5px; fill: #5b6475; }
+ .halo { paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+ .e { fill: none; stroke: #707070; stroke-width: 1.7; stroke-dasharray: 7 5; }
+ .sub { font-size: 14px; fill: #5b6475; }
+ .bl { font-size: 15px; font-weight: 700; fill: #3d4656; }
+ .lg { font-size: 12.5px; fill: #2d3443; }
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#707070"/></marker></defs>
+<rect width="1520" height="1050" fill="#ffffff"/>
+<text x="40" y="46" style="font-size:24px;font-weight:700;fill:#1b2230">C4 Component-diagram · IndexWorker</text>
+<text x="40" y="72" class="sub">Hvad der sker inde i én IndexWorker-container, når en mail indekseres</text>
+<rect x="560" y="96" width="260" height="110" rx="8" fill="#438DD5" stroke="#3C7FC0"/>
+<text x="690.0" y="138.0" text-anchor="middle" class="w17">RabbitMQ</text>
+<text x="690.0" y="156.0" text-anchor="middle" class="wt">[Container: kø]</text>
+<text x="690.0" y="178.0" text-anchor="middle" class="wd">index-files + fejl-kø</text>
+<rect x="300" y="240" width="900" height="580" rx="10" fill="none" stroke="#9aa3b2" stroke-width="1.6" stroke-dasharray="10 6"/>
+<text x="1180" y="790" text-anchor="end" class="bl">IndexWorker</text>
+<text x="1180" y="808" text-anchor="end" class="relt">[Container: .NET worker · 4 ens kopier]</text>
+<rect x="560" y="280" width="260" height="120" rx="8" fill="#85BBF0" stroke="#5d9bd8"/>
+<text x="690.0" y="318.0" text-anchor="middle" class="d16">IndexingService</text>
+<text x="690.0" y="336.0" text-anchor="middle" class="dt">[Component: BackgroundService]</text>
+<text x="690.0" y="358.0" text-anchor="middle" class="dd">styrer hver mail: hent, gem,</text>
+<text x="690.0" y="376.0" text-anchor="middle" class="dd">ack eller nack</text>
+<rect x="900" y="280" width="260" height="120" rx="8" fill="#85BBF0" stroke="#5d9bd8"/>
+<text x="1030.0" y="327.0" text-anchor="middle" class="d16">Logning</text>
+<text x="1030.0" y="345.0" text-anchor="middle" class="dt">[Component: NLog]</text>
+<text x="1030.0" y="367.0" text-anchor="middle" class="dd">sender logs fra workeren</text>
+<rect x="340" y="470" width="240" height="120" rx="8" fill="#85BBF0" stroke="#5d9bd8"/>
+<text x="460.0" y="508.0" text-anchor="middle" class="d16">WordExtractor</text>
+<text x="460.0" y="526.0" text-anchor="middle" class="dt">[Component: statisk klasse]</text>
+<text x="460.0" y="548.0" text-anchor="middle" class="dd">læser mailfilen, finder</text>
+<text x="460.0" y="566.0" text-anchor="middle" class="dd">ord og person</text>
+<rect x="900" y="470" width="260" height="120" rx="8" fill="#85BBF0" stroke="#5d9bd8"/>
+<text x="1030.0" y="508.0" text-anchor="middle" class="d16">WorkerMetrics</text>
+<text x="1030.0" y="526.0" text-anchor="middle" class="dt">[Component: OpenTelemetry]</text>
+<text x="1030.0" y="548.0" text-anchor="middle" class="dd">tæller mails og tid,</text>
+<text x="1030.0" y="566.0" text-anchor="middle" class="dd">/metrics og /health</text>
+<rect x="420" y="660" width="260" height="120" rx="8" fill="#85BBF0" stroke="#5d9bd8"/>
+<text x="550.0" y="707.0" text-anchor="middle" class="d16">CatalogStore</text>
+<text x="550.0" y="725.0" text-anchor="middle" class="dt">[Component: Npgsql]</text>
+<text x="550.0" y="747.0" text-anchor="middle" class="dd">shard-opslag og statusliste</text>
+<rect x="740" y="660" width="260" height="120" rx="8" fill="#85BBF0" stroke="#5d9bd8"/>
+<text x="870.0" y="698.0" text-anchor="middle" class="d16">ShardSet + ShardStore</text>
+<text x="870.0" y="716.0" text-anchor="middle" class="dt">[Component: Npgsql]</text>
+<text x="870.0" y="738.0" text-anchor="middle" class="dd">gemmer mailen i én shard</text>
+<text x="870.0" y="756.0" text-anchor="middle" class="dd">i én transaktion</text>
+<rect x="40" y="470" width="210" height="120" rx="8" fill="#8a8f98" stroke="#6b7078"/>
+<text x="145.0" y="517.0" text-anchor="middle" class="w17">/data/sag</text>
+<text x="145.0" y="535.0" text-anchor="middle" class="wt">[Volume: hostPath]</text>
+<text x="145.0" y="557.0" text-anchor="middle" class="wd">mailfiler, read-only</text>
+<rect x="1270" y="280" width="210" height="120" rx="8" fill="#438DD5" stroke="#3C7FC0"/>
+<text x="1375.0" y="327.0" text-anchor="middle" class="w17">Loki</text>
+<text x="1375.0" y="345.0" text-anchor="middle" class="wt">[Container: logs]</text>
+<text x="1375.0" y="367.0" text-anchor="middle" class="wd">vises i Grafana</text>
+<rect x="1270" y="470" width="210" height="120" rx="8" fill="#438DD5" stroke="#3C7FC0"/>
+<text x="1375.0" y="517.0" text-anchor="middle" class="w17">Prometheus</text>
+<text x="1375.0" y="535.0" text-anchor="middle" class="wt">[Container: metrikker]</text>
+<text x="1375.0" y="557.0" text-anchor="middle" class="wd">henter hvert 5. s</text>
+<path d="M420,882 v86 a130.0,12 0 0 0 260,0 v-86" fill="#438DD5" stroke="#3C7FC0"/>
+<ellipse cx="550.0" cy="882" rx="130.0" ry="12" fill="#5d9fe0" stroke="#3C7FC0"/>
+<text x="550.0" y="918.0" text-anchor="middle" class="w17">Katalog</text>
+<text x="550.0" y="936.0" text-anchor="middle" class="wt">[Container: PostgreSQL]</text>
+<text x="550.0" y="958.0" text-anchor="middle" class="wd">statusliste + shard-kort</text>
+<path d="M740,882 v86 a130.0,12 0 0 0 260,0 v-86" fill="#438DD5" stroke="#3C7FC0"/>
+<ellipse cx="870.0" cy="882" rx="130.0" ry="12" fill="#5d9fe0" stroke="#3C7FC0"/>
+<text x="870.0" y="918.0" text-anchor="middle" class="w17">Shard × 3</text>
+<text x="870.0" y="936.0" text-anchor="middle" class="wt">[Container: PostgreSQL]</text>
+<text x="870.0" y="958.0" text-anchor="middle" class="wd">søgeindeks pr. person</text>
+<path class="e" d="M690,280 V210" marker-end="url(#a)"/>
+<path class="e" d="M600,400 V530 H584" marker-end="url(#a)"/>
+<path class="e" d="M340,530 H254" marker-end="url(#a)"/>
+<path class="e" d="M650,400 V656" marker-end="url(#a)"/>
+<path class="e" d="M780,400 V656" marker-end="url(#a)"/>
+<path class="e" d="M820,340 H896" marker-end="url(#a)"/>
+<path class="e" d="M820,380 H860 V530 H896" marker-end="url(#a)"/>
+<path class="e" d="M1160,340 H1266" marker-end="url(#a)"/>
+<path class="e" d="M1270,530 H1164" marker-end="url(#a)"/>
+<path class="e" d="M550,780 V866" marker-end="url(#a)"/>
+<path class="e" d="M870,780 V866" marker-end="url(#a)"/>
+<text x="40" y="1030" class="lg" style="font-weight:700">Forklaring:</text>
+<rect x="132" y="1017" width="22" height="16" rx="3" fill="#08427B"/>
+<text x="162" y="1030" class="lg">person</text>
+<rect x="231.2" y="1017" width="22" height="16" rx="3" fill="#438DD5"/>
+<text x="261.2" y="1030" class="lg">container</text>
+<rect x="352.0" y="1017" width="22" height="16" rx="3" fill="#85BBF0"/>
+<text x="382.0" y="1030" class="lg">komponent</text>
+<rect x="472.8" y="1017" width="22" height="16" rx="3" fill="#8a8f98"/>
+<text x="502.8" y="1030" class="lg">lager</text>
+<line x1="564.8" y1="1025" x2="600.8" y2="1025" class="e" marker-end="url(#a)"/>
+<text x="608.8" y="1030" class="lg">bruger [teknologi]</text>
+<text x="700" y="240" text-anchor="start" class="rel halo">Henter mails, ack/nack</text>
+<text x="700" y="256" text-anchor="start" class="relt halo">[AMQP]</text>
+<text x="608" y="470" text-anchor="start" class="rel halo">Udtrækker ord</text>
+<text x="297" y="516" text-anchor="middle" class="rel halo">Læser filen</text>
+<text x="297" y="532" text-anchor="middle" class="relt halo">[fil]</text>
+<text x="660" y="610" text-anchor="start" class="rel halo">ShardFor, MarkIndexed,</text>
+<text x="660" y="626" text-anchor="start" class="relt halo">RecordFailure</text>
+<text x="790" y="470" text-anchor="start" class="rel halo">IndexDocument</text>
+<text x="858" y="330" text-anchor="middle" class="rel halo">Logger</text>
+<text x="868" y="450" text-anchor="start" class="rel halo">Indexed / Failed</text>
+<text x="1213" y="326" text-anchor="middle" class="rel halo">Sender logs</text>
+<text x="1213" y="342" text-anchor="middle" class="relt halo">[HTTP]</text>
+<text x="1217" y="516" text-anchor="middle" class="rel halo">Henter /metrics</text>
+<text x="1217" y="532" text-anchor="middle" class="relt halo">[HTTP :9101]</text>
+<text x="560" y="840" text-anchor="start" class="rel halo">Læser og skriver</text>
+<text x="560" y="856" text-anchor="start" class="relt halo">[SQL]</text>
+<text x="880" y="840" text-anchor="start" class="rel halo">Gemmer ord og mail</text>
+<text x="880" y="856" text-anchor="start" class="relt halo">[SQL, én transaktion]</text>
+</svg>
