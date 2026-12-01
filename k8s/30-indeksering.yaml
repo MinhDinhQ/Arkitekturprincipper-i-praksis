@@ -102,6 +102,11 @@ metadata:
 spec:
   schedule: "*/2 * * * *"
   concurrencyPolicy: Forbid        # aldrig to kørsler på samme tid
+  # Kørsler, der ikke kom i gang inden for 30 s efter deres tidspunkt, springes over.
+  # Uden den kører Kubernetes de kørsler, der blev misset, mens klyngen var slukket, lige når
+  # den starter - før katalog og RabbitMQ er klar - og jobbet fejler med DeadlineExceeded.
+  # Ufarligt at springe over: næste kørsel kommer 2 min senere.
+  startingDeadlineSeconds: 30
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 3
   jobTemplate:
