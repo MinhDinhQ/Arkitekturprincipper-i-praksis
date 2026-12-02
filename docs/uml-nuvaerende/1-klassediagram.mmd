@@ -1,0 +1,53 @@
+classDiagram
+    direction TB
+
+    %% ---------- Indeksering ----------
+    class Crawler {
+        -words: Dictionary~string,int~
+        -documentCounter: int
+        +IndexFilesIn(mappe)
+    }
+    class IndexerIDatabase["IDatabase (indexer)"] {
+        <<interface>>
+        +InsertDocument(doc)
+        +InsertAllWords(words)
+        +InsertAllOcc(docId, wordIds)
+    }
+    class IndexerDatabase["DatabaseSqlite (indexer)"] {
+        -connection: SqliteConnection
+    }
+
+    %% ---------- Søgning ----------
+    class Home {
+        <<WebSearch>>
+        -SearchAsync()
+    }
+    class SearchLogic {
+        +Search(query, maxAmount) SearchResult
+    }
+    class SearchIDatabase["IDatabase (søgning)"] {
+        <<interface>>
+        +GetWordIds(query)
+        +GetDocuments(wordIds)
+    }
+    class SearchDatabase["DatabaseSqlite (søgning)"] {
+        -mWords: Dictionary
+    }
+    class SearchResult {
+        +Hits: int
+        +DocumentHits: List
+    }
+    class BEDocument {
+        +mUrl: string
+    }
+
+    Crawler --> IndexerIDatabase : bruger
+    IndexerIDatabase <|.. IndexerDatabase : implementerer
+    Home --> SearchLogic : bruger
+    SearchLogic --> SearchIDatabase : bruger
+    SearchIDatabase <|.. SearchDatabase : implementerer
+    SearchLogic ..> SearchResult : returnerer
+    SearchResult --> BEDocument
+
+    note for Crawler "Ord- og dokument-id'er tælles op i RAM<br>→ kun én indexer ad gangen"
+    note for IndexerDatabase "Starter med DROP TABLE → alt indekseres forfra<br>3 separate inserts pr. mail → halve dokumenter ved crash"

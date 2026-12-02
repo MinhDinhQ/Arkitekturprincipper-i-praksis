@@ -21,17 +21,25 @@ Systemet består af tre programmer, der kører på én maskine og deler én data
 
 ```mermaid
 classDiagram
-    direction LR
+    direction TB
 
+    %% ---------- Indeksering ----------
     class Crawler {
-        -words: Dictionary
+        -words: Dictionary~string,int~
+        -documentCounter: int
         +IndexFilesIn(mappe)
     }
-    class IndexerDatabase["DatabaseSqlite (indexer)"] {
+    class IndexerIDatabase["IDatabase (indexer)"] {
+        <<interface>>
         +InsertDocument(doc)
         +InsertAllWords(words)
+        +InsertAllOcc(docId, wordIds)
+    }
+    class IndexerDatabase["DatabaseSqlite (indexer)"] {
+        -connection: SqliteConnection
     }
 
+    %% ---------- Søgning ----------
     class Home {
         <<WebSearch>>
         -SearchAsync()
@@ -39,10 +47,13 @@ classDiagram
     class SearchLogic {
         +Search(query, maxAmount) SearchResult
     }
-    class SearchDatabase["DatabaseSqlite (søgning)"] {
-        -mWords: Dictionary
+    class SearchIDatabase["IDatabase (søgning)"] {
+        <<interface>>
         +GetWordIds(query)
         +GetDocuments(wordIds)
+    }
+    class SearchDatabase["DatabaseSqlite (søgning)"] {
+        -mWords: Dictionary
     }
     class SearchResult {
         +Hits: int
@@ -52,21 +63,28 @@ classDiagram
         +mUrl: string
     }
 
-    Crawler --> IndexerDatabase
-    Home --> SearchLogic
-    SearchLogic --> SearchDatabase
+    Crawler --> IndexerIDatabase : bruger
+    IndexerIDatabase <|.. IndexerDatabase : implementerer
+    Home --> SearchLogic : bruger
+    SearchLogic --> SearchIDatabase : bruger
+    SearchIDatabase <|.. SearchDatabase : implementerer
     SearchLogic ..> SearchResult : returnerer
     SearchResult --> BEDocument
+
+    note for Crawler "Ord- og dokument-id'er tælles op i RAM<br>→ kun én indexer ad gangen"
+    note for IndexerDatabase "Starter med DROP TABLE → alt indekseres forfra<br>3 separate inserts pr. mail → halve dokumenter ved crash"
 ```
 
 </details>
 
 - **Indeksering:** `Crawler` læser filerne og gemmer dem via databaseklassen.
 - **Søgning:** `Home` (websiden) kalder `SearchLogic`, som slår op i databasen og returnerer et `SearchResult`.
-- Begge sider har både en SQLite- og en Postgres-version af databaseklassen. Kun SQLite er vist.
+- Begge sider kender kun interfacet `IDatabase`. Der findes både en SQLite- og en Postgres-version; kun SQLite er vist. Det er derfor, vi senere kunne skifte til Postgres uden at røre `SearchLogic` (strategy-mønstret).
 
 **Problemer:**
-- `Crawler` holder ord-id'er i hukommelsen (`words`), så der kun kan køre én indexer.
+- `Crawler` holder ord-id'er (`words`) og dokument-id'er (`documentCounter`) i hukommelsen, så der kun kan køre én indexer (K2).
+- `DatabaseSqlite (indexer)` starter med `DROP TABLE`, så hele sagen indekseres forfra ved hver udlevering (K1).
+- Hver mail gemmes med tre separate kald (`InsertDocument`, `InsertAllWords`, `InsertAllOcc`) uden fælles transaktion, så et crash giver halve dokumenter (K3).
 - `mWords` er en cache af hele ordbogen, som aldrig opdateres.
 
 ## 2. Databaseskema
